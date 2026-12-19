@@ -621,6 +621,20 @@
       border-color: #cbd5e1 !important;
       color: #0f172a !important;
     }
+    body.light-mode .error-msg {
+      color: #be123c !important;
+    }
+    body.light-mode .mystery-gift-box {
+      background: linear-gradient(145deg, #fffbeb, #fdf2f8) !important;
+    }
+    body.light-mode .mystery-gift-box.opened {
+      background: #ecfdf5 !important;
+    }
+    body.light-mode #instant-host-summary-list {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
   </style>
 </head>
 <body class="light-mode">
@@ -2066,6 +2080,7 @@
       function renderGuestGridOnly() {
         const grid = document.getElementById('main-guests-display-grid');
         if (!grid) return;
+        const prevScrollTop = grid.scrollTop;
         grid.innerHTML = '';
         const isAdmin = isAnyAdmin();
 
@@ -2093,6 +2108,7 @@
         if (shownCount === 0) {
           grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">🔍 ไม่พบชื่อที่ตรงกับคำค้นหา</div>';
         }
+        grid.scrollTop = prevScrollTop;
       }
 
       function renderActiveModule(mod) {
@@ -2147,6 +2163,7 @@
       function renderWheelExclusionChips() {
         const box = document.getElementById('wheel-exclusion-chips-container');
         if (!box) return;
+        const prevScrollTop = box.scrollTop;
         box.innerHTML = '';
         if (!state.guests.length) {
           box.innerHTML = '<span style="font-size: 11px; color: var(--muted);">ยังไม่มีรายชื่อผู้เข้าร่วมในขณะนี้</span>';
@@ -2174,6 +2191,7 @@
         if (shown === 0) {
           box.innerHTML = '<span style="font-size: 11px; color: var(--muted);">ไม่พบชื่อที่ตรงกับคำค้นหา</span>';
         }
+        box.scrollTop = prevScrollTop;
       }
 
       window.toggleWheelExcludeGuest = function(guestId) {
@@ -2313,8 +2331,9 @@
         wCtx.clearRect(0, 0, displaySize, displaySize);
 
         if (N === 0) {
-          wCtx.beginPath(); wCtx.arc(cx, cy, r, 0, Math.PI * 2); wCtx.fillStyle = '#1e293b'; wCtx.fill();
-          wCtx.fillStyle = '#94a3b8'; wCtx.font = 'bold 14px Prompt'; wCtx.textAlign = 'center'; wCtx.textBaseline = 'middle';
+          const isLight = document.body.classList.contains('light-mode');
+          wCtx.beginPath(); wCtx.arc(cx, cy, r, 0, Math.PI * 2); wCtx.fillStyle = isLight ? '#e2e8f0' : '#1e293b'; wCtx.fill();
+          wCtx.fillStyle = isLight ? '#475569' : '#94a3b8'; wCtx.font = 'bold 14px Prompt'; wCtx.textAlign = 'center'; wCtx.textBaseline = 'middle';
           wCtx.fillText(state.guests.length === 0 ? 'รอผู้ร่วมงานลงชื่อเข้าห้องเพื่อหมุนวงล้อ' : 'ทุกคนในวงล้อได้รางวัลครบแล้ว', cx, cy);
           wCtx.restore();
           return;
@@ -2509,6 +2528,7 @@
         const clr = document.getElementById('clear-winners-btn');
         const lineBtn = document.getElementById('btn-open-line-summary-card');
         document.getElementById('stats-winners-count').textContent = state.winners.length;
+        const prevScrollTop = list.scrollTop;
         list.innerHTML = '';
         if (lineBtn) lineBtn.style.display = isAnyAdmin() ? 'inline-flex' : 'none';
         if (!state.winners.length) {
@@ -2523,6 +2543,7 @@
           li.innerHTML = `<div><div style="font-weight:600;">🎉 ${escapeHtml(w.name)}</div><div class="item-meta">${escapeHtml(w.prize)} (${escapeHtml(w.timestamp)})</div></div>`;
           list.appendChild(li);
         });
+        list.scrollTop = prevScrollTop;
       }
       document.getElementById('clear-winners-btn').addEventListener('click', () => {
         if (!isAnyAdmin()) return;
@@ -2620,6 +2641,7 @@
         }
 
         if (!box) return;
+        const prevScrollTop = box.scrollTop;
         box.innerHTML = '';
         if (!state.guests.length) {
           box.innerHTML = '<span style="font-size: 11px; color: var(--muted);">ยังไม่มีรายชื่อผู้เข้าร่วมในขณะนี้</span>';
@@ -2640,6 +2662,7 @@
         if (shown === 0) {
           box.innerHTML = '<span style="font-size: 11px; color: var(--muted);">ไม่พบชื่อที่ตรงกับคำค้นหา</span>';
         }
+        box.scrollTop = prevScrollTop;
       }
 
       document.getElementById('btn-self-toggle-gift')?.addEventListener('click', () => {
@@ -2927,6 +2950,7 @@
         if (!isAnyAdmin()) return;
         state.multiLaneCount = Number(e.target.value) || 3;
         setGiftModeSelection('multi');
+        syncAdminCore('gift_multi_lane_changed');
       });
 
       const origStartBtn = document.getElementById('btn-start-circular-game');
@@ -2998,28 +3022,32 @@
         const playerArea = document.getElementById('instant-player-box-area');
         if (playerArea && !isAnyAdmin()) {
           const myPair = pairs.find(p => p.giverId === state.deviceRole);
-          if (!myPair) {
-            playerArea.innerHTML = `<div class="empty-state" style="margin-top:12px;">รอบนี้คุณไม่ได้อยู่ในรายชื่อแลกของขวัญ</div>`;
-          } else if (opensMap[myPair.giverId]) {
-            playerArea.innerHTML = `
-              <div class="mystery-gift-box opened">
-                <div style="font-size: 46px; margin-bottom: 4px;">🎉🎁</div>
-                <div style="font-size: 12px; color: var(--success); font-weight: 700;">คุณได้รับของขวัญของ:</div>
-                <div style="font-size: 24px; font-weight: 800; color: #fde68a; margin-top: 4px;">${escapeHtml(myPair.receiverName)}</div>
-              </div>`;
-          } else {
-            playerArea.innerHTML = `
-              <div class="mystery-gift-box" id="btn-tap-open-instant-box">
-                <div style="font-size: 56px; margin-bottom: 6px;">🎁</div>
-                <div style="font-size: 17px; font-weight: 800; color: #fde68a;">แตะเพื่อเปิดกล่องของขวัญของคุณ!</div>
-                <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">พร้อมแล้วนับ 3-2-1 แล้วกดเลย!</div>
-              </div>`;
-            document.getElementById('btn-tap-open-instant-box')?.addEventListener('click', () => {
-              fbWriteSubpath(`instantOpens/${encodeURIComponent(myPair.giverId)}`, true, 'PUT');
-              triggerGrandConfetti();
-              triggerHapticVibration([160, 70, 260]);
-              renderInstantGiftView();
-            });
+          const nextState = !myPair ? 'none' : (opensMap[myPair.giverId] ? `opened:${myPair.receiverName}` : `closed:${myPair.giverId}`);
+          if (playerArea.dataset.boxState !== nextState) {
+            playerArea.dataset.boxState = nextState;
+            if (!myPair) {
+              playerArea.innerHTML = `<div class="empty-state" style="margin-top:12px;">รอบนี้คุณไม่ได้อยู่ในรายชื่อแลกของขวัญ</div>`;
+            } else if (opensMap[myPair.giverId]) {
+              playerArea.innerHTML = `
+                <div class="mystery-gift-box opened">
+                  <div style="font-size: 46px; margin-bottom: 4px;">🎉🎁</div>
+                  <div style="font-size: 12px; color: var(--success); font-weight: 700;">คุณได้รับของขวัญของ:</div>
+                  <div style="font-size: 24px; font-weight: 800; color: #fde68a; margin-top: 4px;">${escapeHtml(myPair.receiverName)}</div>
+                </div>`;
+            } else {
+              playerArea.innerHTML = `
+                <div class="mystery-gift-box" id="btn-tap-open-instant-box">
+                  <div style="font-size: 56px; margin-bottom: 6px;">🎁</div>
+                  <div style="font-size: 17px; font-weight: 800; color: #fde68a;">แตะเพื่อเปิดกล่องของขวัญของคุณ!</div>
+                  <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">พร้อมแล้วนับ 3-2-1 แล้วกดเลย!</div>
+                </div>`;
+              document.getElementById('btn-tap-open-instant-box')?.addEventListener('click', () => {
+                fbWriteSubpath(`instantOpens/${encodeURIComponent(myPair.giverId)}`, true, 'PUT');
+                triggerGrandConfetti();
+                triggerHapticVibration([160, 70, 260]);
+                renderInstantGiftView();
+              });
+            }
           }
         }
 
