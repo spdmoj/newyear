@@ -113,7 +113,7 @@
     @media (min-width: 768px) { .container { padding: 16px; } }
 
     /* === 3. HERO BANNER === */
-    .hero-countdown {
+    .hero-banner {
       text-align: center;
       padding: 18px 12px 20px;
       position: relative;
@@ -124,7 +124,7 @@
       overflow: hidden;
       margin-bottom: 14px;
     }
-    @media (min-width: 768px) { .hero-countdown { padding: 26px 16px 28px; margin-bottom: 20px; } }
+    @media (min-width: 768px) { .hero-banner { padding: 26px 16px 28px; margin-bottom: 20px; } }
     .announcement-banner {
       display: inline-flex;
       align-items: center;
@@ -138,9 +138,9 @@
       color: #fde68a;
       margin-bottom: 8px;
     }
-    .grand-countdown-title { font-size: clamp(20px, 5.2vw, 38px); font-weight: 800; line-height: 1.25; color: #fff; margin: 0 0 6px; }
-    .grand-countdown-title span { background: linear-gradient(to right, #fde68a, #f59e0b, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .grand-countdown-subtitle { font-size: 11px; color: var(--muted); margin: 0; }
+    .grand-banner-title { font-size: clamp(20px, 5.2vw, 38px); font-weight: 800; line-height: 1.25; color: #fff; margin: 0 0 6px; }
+    .grand-banner-title span { background: linear-gradient(to right, #fde68a, #f59e0b, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .grand-banner-subtitle { font-size: 11px; color: var(--muted); margin: 0; }
 
     /* === 4. NAVIGATION TABS (3 COLUMNS) === */
     .action-grid {
@@ -349,9 +349,9 @@
     body.light-mode .toolbar-btn:hover { background: #e2e8f0; border-color: var(--brand); }
     body.light-mode .toolbar-btn.green-status { background: rgba(16, 185, 129, 0.16); color: #065f46; border-color: #10b981; }
     body.light-mode .toolbar-btn.orange-status { background: rgba(245, 158, 11, 0.18); color: #92400e; border-color: #f59e0b; }
-    body.light-mode .hero-countdown { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); }
+    body.light-mode .hero-banner { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); }
     body.light-mode .announcement-banner { background: rgba(245, 158, 11, 0.15); color: #92400e; border-color: rgba(217, 119, 6, 0.4); }
-    body.light-mode .grand-countdown-title { color: #0f172a; }
+    body.light-mode .grand-banner-title { color: #0f172a; }
     body.light-mode .action-card.active { background: rgba(245, 158, 11, 0.16); border-color: var(--brand); }
     body.light-mode .action-icon-wrap { background: #f1f5f9; }
     body.light-mode .input,
@@ -557,10 +557,10 @@
     </div>
   </div>
 
-  <!-- 7. Safety Confirmation Modal -->
+  <!-- 7. Safety Confirmation & Info Modal -->
   <div class="modal-backdrop" id="confirm-action-modal" role="dialog" aria-modal="true">
     <div class="modal-card" style="border-color: var(--danger); max-width: 380px;">
-      <div style="font-size: 38px; margin-bottom: 4px;">⚠️🛡️</div>
+      <div id="confirm-modal-icon" style="font-size: 38px; margin-bottom: 4px;">⚠️🛡️</div>
       <h3 id="confirm-modal-title" style="margin: 0 0 6px; font-size: 17px; font-weight: 800; color: #fff;">ยืนยันการทำรายการ</h3>
       <p id="confirm-modal-desc" style="font-size: 13px; color: var(--muted); margin: 0 0 16px;">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
       <div style="display: flex; gap: 8px;">
@@ -595,12 +595,12 @@
 
   <main class="container">
     <!-- Hero Banner -->
-    <section class="hero-countdown" id="hero-countdown-section">
+    <section class="hero-banner" id="hero-banner-section">
       <div class="interactive-fireworks-container" id="fireworks-tap-zone" title="แตะหน้าจอจุดพลุได้ทุกเมื่อ!"></div>
       <div style="position: relative; z-index: 10; pointer-events: none; width: 100%;">
         <div class="announcement-banner" id="banner-announcement">✨ 🎆 ยินดีต้อนรับสู่งานปาร์ตี้ 🎆 ✨</div>
-        <h1 class="grand-countdown-title" id="grand-countdown-title"><span>Lucky Draw &amp; Gift Exchange</span></h1>
-        <p class="grand-countdown-subtitle" id="grand-countdown-subtitle">แตะป้ายนี้จุดพลุได้ทุกเมื่อ!</p>
+        <h1 class="grand-banner-title" id="grand-banner-title"><span>Lucky Draw &amp; Gift Exchange</span></h1>
+        <p class="grand-banner-subtitle" id="grand-banner-subtitle">แตะป้ายนี้จุดพลุได้ทุกเมื่อ!</p>
       </div>
     </section>
 
@@ -862,6 +862,31 @@
       const SYNC_STORAGE_KEY = 'happynewyear_party_live_state_v6';
       const FB_CONFIG_KEY = 'happynewyear_firebase_cfg_v4';
 
+      // Safe Clipboard Helper with Fallback
+      async function copyTextSafe(text) {
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (e) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
       function setGuestCookie(id) {
         try {
           document.cookie = id
@@ -931,6 +956,8 @@
         ids.forEach(id => set.add(id));
         try { localStorage.setItem(storageKey, JSON.stringify(Array.from(set))); } catch (e) {}
       }
+
+      const fbMirror = { guests: {}, circularSteps: {}, core: null };
 
       const state = {
         adminPassword: savedAdminPassword,
@@ -1256,25 +1283,37 @@
       document.getElementById('btn-open-line-summary-card').addEventListener('click', openLineSummaryModal);
       document.getElementById('btn-close-line-summary').addEventListener('click', () => lineSummaryModal.classList.remove('open'));
       document.getElementById('btn-copy-line-summary').addEventListener('click', async () => {
-        const text = lineSummaryTextarea.value;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            lineSummaryTextarea.select();
-            document.execCommand('copy');
-          }
-        } catch (e) { lineSummaryTextarea.select(); }
+        const ok = await copyTextSafe(lineSummaryTextarea.value);
+        if (ok) {
+          lineCopyFeedback.textContent = '✅ คัดลอกข้อความสรุปผลเรียบร้อย! นำไปวางในแชท LINE ได้เลย';
+          lineCopyFeedback.style.color = 'var(--success)';
+        } else {
+          lineSummaryTextarea.select();
+          lineCopyFeedback.textContent = '⚠️ กรุณากดคัดลอกด้วยตนเอง (Ctrl+C / แตะค้าง)';
+          lineCopyFeedback.style.color = 'var(--brand)';
+        }
         lineCopyFeedback.style.display = 'block';
       });
 
-      // Safety Confirmation Modal
+      // Safety Confirmation & Alert Modal
       const confirmActionModal = document.getElementById('confirm-action-modal');
       let pendingConfirmCallback = null;
       function askSafetyConfirm(title, desc, callback) {
+        document.getElementById('confirm-modal-icon').textContent = '⚠️🛡️';
         document.getElementById('confirm-modal-title').textContent = title;
         document.getElementById('confirm-modal-desc').textContent = desc;
+        document.getElementById('btn-confirm-modal-cancel').style.display = 'inline-flex';
+        document.getElementById('btn-confirm-modal-ok').textContent = 'ยืนยัน';
         pendingConfirmCallback = callback;
+        confirmActionModal.classList.add('open');
+      }
+      function showInfoModal(title, desc) {
+        document.getElementById('confirm-modal-icon').textContent = '🔒ℹ️';
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-desc').textContent = desc;
+        document.getElementById('btn-confirm-modal-cancel').style.display = 'none';
+        document.getElementById('btn-confirm-modal-ok').textContent = 'ตกลง';
+        pendingConfirmCallback = null;
         confirmActionModal.classList.add('open');
       }
       document.getElementById('btn-confirm-modal-cancel').addEventListener('click', () => {
@@ -1450,8 +1489,8 @@
         isCheckingIn = true;
         submitCheckinBtn.disabled = true;
         try {
-          if (getFirebaseRootUrl() && !fbInitialLoaded) await fetchFirebaseRoomOnce();
-          const matchedGuest = state.guests.find(g => g.name.toLowerCase() === name.toLowerCase());
+          if (getFirebaseRootUrl()) await fetchFirebaseRoomOnce();
+          const matchedGuest = state.guests.find(g => g.name.replace(/\s+/g, ' ').trim().toLowerCase() === name.toLowerCase());
           const recoverBox = document.getElementById('gatekeeper-recover-box');
           if (matchedGuest) {
             guestError.textContent = '❌ ชื่อนี้มีอยู่ในห้องแล้ว (หากเป็นเครื่องเดิมที่หลุด กดปุ่มกู้คืนด้านล่างได้เลย)';
@@ -1543,7 +1582,7 @@
       document.getElementById('btn-leave-party').addEventListener('click', () => {
         if (!mySessionGuestId) return;
         if (isGuestInActiveCircularLoop(mySessionGuestId)) {
-          alert('ไม่สามารถออกจากงานได้ขณะกำลังอยู่ในรอบแลกของขวัญ');
+          showInfoModal('อยู่ในรอบแลกของขวัญ', 'ไม่สามารถออกจากงานได้ขณะกำลังอยู่ในรอบแลกของขวัญ กรุณารอให้จบเกมก่อนครับ');
           return;
         }
         askSafetyConfirm(
@@ -1598,8 +1637,7 @@
       async function handleScreenWake() {
         if (document.visibilityState === 'visible' && isAnyAdmin()) await requestHostWakeLock();
         if (document.visibilityState === 'visible' && getFirebaseRootUrl()) {
-          startFirebasePolling();
-          await fetchFirebaseRoomOnce();
+          startFirebaseStream();
         }
         const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
         if (me) {
@@ -1732,6 +1770,10 @@
 
       window.removeGuest = function(id) {
         if (!isAnyAdmin()) return;
+        if (isGuestInActiveCircularLoop(id)) {
+          showInfoModal('ไม่สามารถลบรายชื่อได้', 'ผู้เข้าร่วมคนนี้กำลังอยู่ในรอบแลกของขวัญที่ดำเนินการอยู่ กรุณาจบเกมหรือรีเซ็ตรอบเกมก่อนลบครับ');
+          return;
+        }
         const g = state.guests.find(item => item.id === id);
         askSafetyConfirm('ลบรายชื่อผู้เข้าร่วม?', `ต้องการลบชื่อ "${g ? g.name : ''}" ออกจากห้องใช่หรือไม่?`, () => {
           purgeGuestDataById(id, true);
@@ -2061,7 +2103,7 @@
         if (Array.isArray(state.prizeAlerts)) state.prizeAlerts = state.prizeAlerts.filter(a => !String(a?.source || '').includes('แลกของขวัญ'));
         pendingModalAlertIds = [];
         if (winnerPopupModal && winnerPopupModal.classList.contains('open')) winnerPopupModal.classList.remove('open');
-        if (typeof fbMirror !== 'undefined' && fbMirror) fbMirror.circularSteps = {};
+        fbMirror.circularSteps = {};
         if (clearRemote !== false) fbWriteSubpath('circularSteps', null, 'DELETE');
       }
 
@@ -2074,7 +2116,7 @@
         if (Array.isArray(state.prizeAlerts)) state.prizeAlerts = state.prizeAlerts.filter(a => !String(a?.source || '').includes('แลกของขวัญ'));
         pendingModalAlertIds = [];
         if (winnerPopupModal && winnerPopupModal.classList.contains('open')) winnerPopupModal.classList.remove('open');
-        if (typeof fbMirror !== 'undefined' && fbMirror) fbMirror.circularSteps = {};
+        fbMirror.circularSteps = {};
         fbWriteSubpath('circularSteps', null, 'DELETE');
         renderAll();
         syncAdminCore('gift_history_cleared');
@@ -2212,9 +2254,13 @@
       document.getElementById('btn-loop-copy-result')?.addEventListener('click', async () => {
         if (!state.circularDrawnList || !state.circularDrawnList.length) return;
         const txt = '🎁 สรุปสายพานแลกของขวัญ\n' + state.circularDrawnList.map((d, i) => `คิวที่ ${i + 1}: ${d.giver} ได้ของขวัญของ ➔ ${d.receiver}`).join('\n');
-        try { if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(txt); } catch (e) {}
+        const ok = await copyTextSafe(txt);
         const fb = document.getElementById('gift-loop-copy-feedback');
-        if (fb) fb.style.display = 'block';
+        if (fb) {
+          fb.textContent = ok ? '✅ คัดลอกผลแลกของขวัญเรียบร้อย!' : '⚠️ ไม่สามารถคัดลอกอัตโนมัติได้';
+          fb.style.color = ok ? 'var(--success)' : 'var(--brand)';
+          fb.style.display = 'block';
+        }
         triggerHapticVibration(35);
       });
 
@@ -2391,8 +2437,8 @@
       let firebaseConfig = { dbUrl: 'https://spdnewyear-default-rtdb.asia-southeast1.firebasedatabase.app', roomId: 'spdnewyear' };
       let fbEventSource = null;
       let fbPollTimer = null;
+      let fbReconnectTimer = null;
       let fbInitialLoaded = false;
-      const fbMirror = { guests: {}, circularSteps: {}, core: null };
 
       try {
         const params = new URLSearchParams(window.location.search);
@@ -2532,7 +2578,9 @@
 
       function startFirebaseStream() {
         if (fbEventSource) { fbEventSource.close(); fbEventSource = null; }
-        if (fbPollTimer) { clearInterval(fbPollTimer); fbPollTimer = null; }
+        if (fbReconnectTimer) { clearTimeout(fbReconnectTimer); fbReconnectTimer = null; }
+        stopFirebasePolling();
+
         const root = getFirebaseRootUrl();
         const fbBtn = document.getElementById('tb-firebase-btn');
         if (!root) {
@@ -2561,9 +2609,19 @@
                 syncStateFromFbMirror();
               } catch (err) {}
             });
-          } catch (e) {}
+            fbEventSource.onerror = () => {
+              if (fbEventSource) { fbEventSource.close(); fbEventSource = null; }
+              startFirebasePolling();
+              if (!fbReconnectTimer && document.visibilityState === 'visible') {
+                fbReconnectTimer = setTimeout(() => { startFirebaseStream(); }, 6000);
+              }
+            };
+          } catch (e) {
+            startFirebasePolling();
+          }
+        } else {
+          startFirebasePolling();
         }
-        startFirebasePolling();
       }
 
       function stopFirebasePolling() {
@@ -2590,8 +2648,11 @@
       document.getElementById('btn-close-firebase-modal').addEventListener('click', () => fbModal.classList.remove('open'));
       document.getElementById('btn-copy-firebase-rules').addEventListener('click', async () => {
         const rulesTxt = document.getElementById('firebase-rules-code').textContent;
-        try { if (navigator.clipboard) await navigator.clipboard.writeText(rulesTxt); } catch (e) {}
-        document.getElementById('copy-rules-feedback').style.display = 'block';
+        const ok = await copyTextSafe(rulesTxt);
+        const fb = document.getElementById('copy-rules-feedback');
+        fb.textContent = ok ? '✅ คัดลอกโค้ด Rules แล้ว! นำไปวางในแท็บ Rules ได้เลย' : '⚠️ กรุณาคัดลอกโค้ดด้านบนด้วยตนเอง';
+        fb.style.color = ok ? '#a7f3d0' : '#fde68a';
+        fb.style.display = 'block';
       });
       document.getElementById('btn-disconnect-firebase').addEventListener('click', () => {
         firebaseConfig = { dbUrl: '', roomId: 'spdnewyear' };
