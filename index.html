@@ -567,6 +567,60 @@
     body.light-mode .gift-mode-btn.active { background: rgba(217, 119, 6, 0.14); color: #b45309; border-color: var(--brand); }
     body.light-mode .lane-card { background: #f8fafc; }
     body.light-mode .lane-card.is-my-turn { background: rgba(16, 185, 129, 0.08); }
+
+    /* === UNIFIED INSET PANEL & CHIP CONTRAST (ALL MODULES) === */
+    .inset-panel-dark {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .game-stage-panel {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    body.light-mode .inset-panel-dark,
+    body.light-mode .game-stage-panel,
+    body.light-mode #view-section-luckydraw .admin-only-control,
+    body.light-mode #gift-exclusion-panel,
+    body.light-mode #gift-multi-config-row,
+    body.light-mode #gift-loop-active-view,
+    body.light-mode #gift-instant-active-view,
+    body.light-mode #gift-multi-active-view {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.light-mode .wheel-exclude-chip {
+      background: #ecfdf5 !important;
+      border-color: #10b981 !important;
+      color: #065f46 !important;
+    }
+    body.light-mode .wheel-exclude-chip.is-excluded {
+      background: #fff1f2 !important;
+      border-color: #f43f5e !important;
+      color: #be123c !important;
+    }
+    body.light-mode .wheel-exclude-chip.is-won {
+      background: #fffbeb !important;
+      border-color: #f59e0b !important;
+      color: #92400e !important;
+    }
+    body.light-mode .wheel-exclude-chip small {
+      color: inherit !important;
+      opacity: 0.85;
+    }
+    body.light-mode .field-label {
+      color: #334155 !important;
+    }
+    body.light-mode .guest-avatar-card,
+    body.light-mode .lane-card,
+    body.light-mode .item-row,
+    body.light-mode .prize-tag-chip {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
   </style>
 </head>
 <body class="light-mode">
@@ -839,7 +893,7 @@
               <span class="meta-caption" id="wheel-pool-counter-badge">ในวงล้อ: 0 คน</span>
             </div>
 
-            <div class="admin-only-control" style="background: #0b1222; border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 14px;">
+            <div class="admin-only-control inset-panel-dark" style="padding: 12px; border-radius: 12px; margin-bottom: 14px;">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
                 <strong style="font-size: 12px; color: var(--brand);">👑 ตั้งค่ารายการของรางวัล (Host):</strong>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
@@ -909,7 +963,7 @@
                   <button type="button" class="gift-mode-btn" data-gift-mode="multi" id="btn-mode-multi">🛤️ แบ่งหลายสายพาน<br><small>วิ่งพร้อมกัน 2–6 กลุ่ม</small></button>
                   <button type="button" class="gift-mode-btn active" data-gift-mode="single" id="btn-mode-single">🔄 วงกลมเดี่ยว<br><small>ไล่ทีละคิว</small></button>
                 </div>
-                <div id="gift-multi-config-row" style="display: none; margin-bottom: 12px; background: #0b1222; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;">
+                <div id="gift-multi-config-row" class="inset-panel-dark" style="display: none; margin-bottom: 12px; border-radius: 10px; padding: 10px 12px;">
                   <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
                     <label class="field-label" for="gift-multi-lane-select" style="margin: 0;">จำนวนสายพานที่วิ่งพร้อมกัน:</label>
                     <select id="gift-multi-lane-select" class="select" style="max-width: 190px; min-height: 36px; font-size: 13px;">
@@ -929,7 +983,7 @@
                 <button type="button" class="btn btn-secondary" id="btn-self-toggle-gift" style="width: 100%; min-height: 38px; font-size: 13px;">สลับสถานะร่วมแลกของขวัญ</button>
               </div>
 
-              <div class="admin-only-control" id="gift-exclusion-panel" style="background: #0b1222; border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 12px;">
+              <div class="admin-only-control inset-panel-dark" id="gift-exclusion-panel" style="padding: 12px; border-radius: 12px; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
                   <span style="font-size: 11px; font-weight: 700; color: #fde68a;">🚫 ยกเว้นผู้ไม่แลกของขวัญ (ไม่กระทบรายชื่อห้องและวงล้อ):</span>
                   <div style="display: flex; gap: 6px; flex-wrap: wrap;">
@@ -956,7 +1010,7 @@
             </div>
 
             <!-- Active View 1: Single Loop -->
-            <div id="gift-loop-active-view" style="display: none; background: #090e1a; border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center;">
+            <div id="gift-loop-active-view" class="game-stage-panel" style="display: none; border-radius: 12px; padding: 16px; text-align: center;">
               <div id="loop-last-action-box" style="display: none; background: rgba(16, 185, 129, 0.14); border: 1px solid var(--success); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px;">
                 <span style="font-size: 11px; color: #a7f3d0; font-weight: 700;">🎉 ผลการสุ่มคิวล่าสุด:</span>
                 <div style="font-size: 15px; font-weight: 700; color: #fff; margin-top: 2px;" id="loop-result-text">-</div>
@@ -991,7 +1045,7 @@
             </div>
 
             <!-- Active View 2: Instant Reveal (All Open at Once) -->
-            <div id="gift-instant-active-view" style="display: none; background: #090e1a; border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center;">
+            <div id="gift-instant-active-view" class="game-stage-panel" style="display: none; border-radius: 12px; padding: 16px; text-align: center;">
               <span class="slot-prize-badge">📦 โหมดเปิดกล่องพร้อมกันทั้งห้อง</span>
               <div style="max-width: 420px; margin: 8px auto 0;">
                 <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);">
@@ -1016,7 +1070,7 @@
             </div>
 
             <!-- Active View 3: Multi-Lane Conveyor -->
-            <div id="gift-multi-active-view" style="display: none; background: #090e1a; border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center;">
+            <div id="gift-multi-active-view" class="game-stage-panel" style="display: none; border-radius: 12px; padding: 16px; text-align: center;">
               <span class="slot-prize-badge" id="multi-lanes-status-badge">🛤️ โหมดแบ่งหลายสายพาน</span>
               <div id="multi-lanes-container" class="multi-lanes-grid"></div>
               <p id="multi-copy-feedback" style="display: none; color: var(--success); font-size: 12px; font-weight: 600; margin: 10px 0 0;"></p>
@@ -2137,30 +2191,47 @@
 
       function renderPrizes() {
         renderWheelExclusionChips();
-        drawPrizeSelect.innerHTML = '<option value="">-- ไม่ระบุชื่อของรางวัล (สุ่มรายชื่อทั่วไป) --</option>';
+        const desiredOptions = [''].concat(state.prizes);
+        const currentOptions = Array.from(drawPrizeSelect.options).map(o => o.value);
+        const optionsChanged =
+          desiredOptions.length !== currentOptions.length ||
+          desiredOptions.some((val, i) => val !== currentOptions[i]);
+
+        if (optionsChanged) {
+          drawPrizeSelect.innerHTML = '<option value="">-- ไม่ระบุชื่อของรางวัล (สุ่มรายชื่อทั่วไป) --</option>';
+          state.prizes.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p;
+            opt.textContent = `🎁 ${p}`;
+            drawPrizeSelect.appendChild(opt);
+          });
+        }
+
         const tags = document.getElementById('prize-tags-container');
         tags.innerHTML = '';
         state.prizes.forEach((p, idx) => {
-          const opt = document.createElement('option');
-          opt.value = p; opt.textContent = `🎁 ${p}`;
-          drawPrizeSelect.appendChild(opt);
           const chip = document.createElement('span');
           chip.className = 'prize-tag-chip';
           chip.innerHTML = `<span>🎁 ${escapeHtml(p)}</span><button type="button" onclick="removePrizeByIndex(${idx})">✕</button>`;
           tags.appendChild(chip);
         });
-        if (state.prizes.includes(state.selectedPrize)) {
-          if (document.activeElement !== drawPrizeSelect) drawPrizeSelect.value = state.selectedPrize;
-        } else {
+
+        if (!state.prizes.includes(state.selectedPrize)) {
           state.selectedPrize = state.prizes[0] || '';
-          if (document.activeElement !== drawPrizeSelect) drawPrizeSelect.value = state.selectedPrize;
         }
+        drawPrizeSelect.value = state.selectedPrize;
 
         const exhaustedBanner = document.getElementById('prizes-exhausted-banner');
-        if (exhaustedBanner) exhaustedBanner.style.display = (state.hadConfiguredPrizes && state.prizes.length === 0) ? 'block' : 'none';
+        if (exhaustedBanner) {
+          exhaustedBanner.style.display = (state.hadConfiguredPrizes && state.prizes.length === 0) ? 'block' : 'none';
+        }
 
-        const shownPrize = (state.wheelStage.status !== 'idle' && state.wheelStage.prizeName) ? state.wheelStage.prizeName : state.selectedPrize;
-        document.getElementById('active-draw-prize-label').textContent = shownPrize ? `🎁 รางวัล: ${shownPrize}` : '🎁 รางวัล: สุ่มผู้โชคดีทั่วไป';
+        const shownPrize = (state.wheelStage.status !== 'idle' && state.wheelStage.prizeName)
+          ? state.wheelStage.prizeName
+          : state.selectedPrize;
+        document.getElementById('active-draw-prize-label').textContent = shownPrize
+          ? `🎁 รางวัล: ${shownPrize}`
+          : '🎁 รางวัล: สุ่มผู้โชคดีทั่วไป';
       }
 
       drawPrizeSelect.addEventListener('change', () => {
