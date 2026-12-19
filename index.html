@@ -112,10 +112,10 @@
     .container { max-width: 1180px; margin: 0 auto; padding: 6px; position: relative; z-index: 10; }
     @media (min-width: 768px) { .container { padding: 16px; } }
 
-    /* === 3. HERO COUNTDOWN === */
+    /* === 3. HERO BANNER === */
     .hero-countdown {
       text-align: center;
-      padding: 16px 12px 18px;
+      padding: 18px 12px 20px;
       position: relative;
       background: linear-gradient(180deg, #131c33 0%, #0a1020 100%);
       border: 1px solid var(--border);
@@ -124,7 +124,7 @@
       overflow: hidden;
       margin-bottom: 14px;
     }
-    @media (min-width: 768px) { .hero-countdown { padding: 22px 16px 26px; margin-bottom: 20px; } }
+    @media (min-width: 768px) { .hero-countdown { padding: 26px 16px 28px; margin-bottom: 20px; } }
     .announcement-banner {
       display: inline-flex;
       align-items: center;
@@ -138,31 +138,9 @@
       color: #fde68a;
       margin-bottom: 8px;
     }
-    .countdown-title-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 2px; font-weight: 600; }
-    .grand-countdown-title { font-size: clamp(19px, 5vw, 34px); font-weight: 800; line-height: 1.2; color: #fff; margin: 0 0 6px; transition: font-size 0.35s ease, margin 0.35s ease; }
-    .hero-countdown.is-celebrating {
-      min-height: 165px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 28px 16px;
-    }
-    @media (min-width: 768px) {
-      .hero-countdown.is-celebrating { min-height: 210px; padding: 36px 24px; }
-    }
-    .hero-countdown.is-celebrating .grand-countdown-title {
-      font-size: clamp(24px, 6.2vw, 48px);
-      margin: 0;
-      line-height: 1.25;
-      letter-spacing: 0.01em;
-    }
+    .grand-countdown-title { font-size: clamp(20px, 5.2vw, 38px); font-weight: 800; line-height: 1.25; color: #fff; margin: 0 0 6px; }
     .grand-countdown-title span { background: linear-gradient(to right, #fde68a, #f59e0b, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .grand-countdown-subtitle { font-size: 11px; color: var(--muted); margin: 0 0 12px; }
-    .countdown-timer-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 360px; margin: 0 auto; }
-    .timer-circle-card { background: rgba(17, 26, 46, 0.85); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; }
-    .timer-circle-card .value { font-size: 20px; font-weight: 800; color: var(--brand); line-height: 1.1; display: block; }
-    @media (min-width: 640px) { .timer-circle-card .value { font-size: 24px; } }
-    .timer-circle-card .label { font-size: 10px; color: var(--muted); }
+    .grand-countdown-subtitle { font-size: 11px; color: var(--muted); margin: 0; }
 
     /* === 4. NAVIGATION TABS (3 COLUMNS) === */
     .action-grid {
@@ -374,7 +352,6 @@
     body.light-mode .hero-countdown { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); }
     body.light-mode .announcement-banner { background: rgba(245, 158, 11, 0.15); color: #92400e; border-color: rgba(217, 119, 6, 0.4); }
     body.light-mode .grand-countdown-title { color: #0f172a; }
-    body.light-mode .timer-circle-card { background: #ffffff; border-color: #cbd5e1; }
     body.light-mode .action-card.active { background: rgba(245, 158, 11, 0.16); border-color: var(--brand); }
     body.light-mode .action-icon-wrap { background: #f1f5f9; }
     body.light-mode .input,
@@ -504,7 +481,7 @@
     <div class="modal-card" style="border-color: #60a5fa;">
       <div style="font-size: 38px; margin-bottom: 4px;">🔑👑</div>
       <h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 800;">เข้าสู่โหมดผู้จัดงาน (Host)</h3>
-      <p style="font-size: 12px; color: var(--muted); margin: 0 0 12px;">หากเครื่องนี้ลงทะเบียนเป็นผู้เล่นอยู่ ระบบจะถอดชื่อออกจากผู้เล่นทันที</p>
+      <p id="admin-pw-hint" style="display: none; font-size: 12px; color: var(--muted); margin: 0 0 12px;">หากเครื่องนี้ลงทะเบียนเป็นผู้เล่นอยู่ ระบบจะถอดชื่อออกจากผู้เล่นทันที</p>
       <input type="password" id="admin-pw-input" class="input" placeholder="กรอกรหัสผ่าน Host..." style="text-align: center; font-size: 18px; letter-spacing: 0.14em;">
       <p id="admin-pw-error" class="error-msg">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองอีกครั้ง</p>
       <div style="display: flex; gap: 8px; margin-top: 14px;">
@@ -610,7 +587,6 @@
         <button id="tb-fullscreen-btn" class="toolbar-btn" type="button" title="สลับโหมดเต็มจอ">⛶<span class="tb-label-text"> เต็มจอ</span></button>
         <button id="tb-enter-admin-top-btn" class="toolbar-btn orange-status" type="button">👑 Host</button>
         <button id="tb-line-export-btn" class="toolbar-btn green-status admin-only-control" type="button" style="display: none;">📋 สรุปส่ง LINE</button>
-        <button id="tb-preview-celebrate-btn" class="toolbar-btn admin-only-control" type="button" style="display: none;" title="พรีวิวหน้าจอป้ายฉลองเมื่อเวลานับถอยหลังสิ้นสุดลง">👁️ พรีวิวจบ Countdown</button>
         <button id="tb-firebase-btn" class="toolbar-btn admin-only-control" type="button" style="display: none;">☁️ Firebase</button>
         <button id="tb-change-pw-btn" class="toolbar-btn admin-only-control" type="button" style="display: none;">🔑 รหัส</button>
       </div>
@@ -618,21 +594,13 @@
   </header>
 
   <main class="container">
-    <!-- Hero Countdown -->
+    <!-- Hero Banner -->
     <section class="hero-countdown" id="hero-countdown-section">
       <div class="interactive-fireworks-container" id="fireworks-tap-zone" title="แตะหน้าจอจุดพลุได้ทุกเมื่อ!"></div>
       <div style="position: relative; z-index: 10; pointer-events: none; width: 100%;">
         <div class="announcement-banner" id="banner-announcement">✨ 🎆 ยินดีต้อนรับสู่งานปาร์ตี้ 🎆 ✨</div>
-        <h2 class="countdown-title-label" id="countdown-title-label">นับถอยหลัง</h2>
         <h1 class="grand-countdown-title" id="grand-countdown-title"><span>Lucky Draw &amp; Gift Exchange</span></h1>
-        <div id="hero-preview-mode-tag" style="display: none; margin-top: 10px; font-size: 11px; color: #fde68a; opacity: 0.85;">👁️ โหมดพรีวิวหน้าจอเมื่อนับถอยหลังสิ้นสุด (กดปุ่มด้านบนอีกครั้งเพื่อกลับสู่นับถอยหลังปกติ)</div>
         <p class="grand-countdown-subtitle" id="grand-countdown-subtitle">แตะป้ายนี้จุดพลุได้ทุกเมื่อ!</p>
-        <div class="countdown-timer-group" id="countdown-timer-group">
-          <div class="timer-circle-card"><span class="value" id="timer-days">00</span><span class="label">วัน</span></div>
-          <div class="timer-circle-card"><span class="value" id="timer-hours">00</span><span class="label">ชม.</span></div>
-          <div class="timer-circle-card"><span class="value" id="timer-mins">00</span><span class="label">นาที</span></div>
-          <div class="timer-circle-card"><span class="value" id="timer-secs">00</span><span class="label">วินาที</span></div>
-        </div>
       </div>
     </section>
 
@@ -885,7 +853,6 @@
   <script>
     (function() {
       /* === PART 1: STATE & PERSISTENT IDENTITY === */
-      const targetDateTime = new Date("2026-12-18T18:00:00").getTime();
       const COOKIE_GUEST_KEY = 'party_guest_id_v6';
       const DEVICE_24H_KEY = 'happynewyear_device_guest_24h_v6';
       const SESSION_GUEST_KEY = 'happynewyear_my_device_guest_id_v6';
@@ -966,7 +933,6 @@
       }
 
       const state = {
-        targetTime: targetDateTime,
         adminPassword: savedAdminPassword,
         activeModule: 'checkin',
         guests: [],
@@ -1028,6 +994,16 @@
         return state.deviceRole === 'all' && state.adminLevel !== 'none';
       }
 
+      function isGuestInActiveCircularLoop(guestId) {
+        if (!guestId) return false;
+        return Boolean(
+          state.circularHasStarted &&
+          !isCircularLoopCompleted() &&
+          Array.isArray(state.circularLoopPath) &&
+          state.circularLoopPath.some(p => p && p.id === guestId)
+        );
+      }
+
       function purgeGuestDataById(guestId, pushRemote) {
         if (!guestId) return false;
         const existed = state.guests.some(g => g.id === guestId);
@@ -1036,71 +1012,14 @@
         state.wheelManualExclusions = state.wheelManualExclusions.filter(id => id !== guestId);
         state.giftExchangeExclusions = state.giftExchangeExclusions.filter(id => id !== guestId);
 
-        if (state.circularClaimedSteps && typeof state.circularClaimedSteps === 'object') {
-          Object.keys(state.circularClaimedSteps).forEach(k => {
-            const st = state.circularClaimedSteps[k];
-            if (st && (st.giverId === guestId || st.receiverId === guestId)) {
-              delete state.circularClaimedSteps[k];
-            }
-          });
-        }
-
-        let loopWasReset = false;
-        if (state.circularHasStarted && !isCircularLoopCompleted() && state.circularLoopPath.some(p => p.id === guestId)) {
-          resetCircularLoop(Boolean(pushRemote));
-          loopWasReset = true;
-        }
-
         if (pushRemote) {
           fbWriteSubpath(`guests/${encodeURIComponent(guestId)}`, null, 'DELETE');
-          if (loopWasReset || isAnyAdmin()) fbPushCoreState('guest_purged');
+          if (isAnyAdmin()) fbPushCoreState('guest_purged');
         }
         return existed;
       }
 
-      /* === PART 2: COUNTDOWN & FIREWORKS === */
-      let countdownCelebratedOnce = false;
-      let superHostCountdownPreview = false;
-
-      function tickCountdown() {
-        const diff = state.targetTime - Date.now();
-        const isPreview = Boolean(superHostCountdownPreview && isAnyAdmin());
-        const isFinished = diff <= 0 || isPreview;
-        const heroEl = document.getElementById('hero-countdown-section');
-        const bannerEl = document.getElementById('banner-announcement');
-        const labelEl = document.getElementById('countdown-title-label');
-        const subEl = document.getElementById('grand-countdown-subtitle');
-        const groupEl = document.getElementById('countdown-timer-group');
-        const previewTagEl = document.getElementById('hero-preview-mode-tag');
-
-        if (isFinished) {
-          if (heroEl && !heroEl.classList.contains('is-celebrating')) heroEl.classList.add('is-celebrating');
-          if (bannerEl) bannerEl.style.display = 'none';
-          if (labelEl) labelEl.style.display = 'none';
-          if (subEl) subEl.style.display = 'none';
-          if (groupEl) groupEl.style.display = 'none';
-          if (previewTagEl) previewTagEl.style.display = (isPreview && diff > 0) ? 'block' : 'none';
-          if (diff <= 0 && !countdownCelebratedOnce) {
-            countdownCelebratedOnce = true;
-            triggerGrandConfetti();
-          }
-          return;
-        }
-
-        if (heroEl && heroEl.classList.contains('is-celebrating')) heroEl.classList.remove('is-celebrating');
-        if (bannerEl) bannerEl.style.display = '';
-        if (labelEl) labelEl.style.display = '';
-        if (subEl) subEl.style.display = '';
-        if (groupEl) groupEl.style.display = '';
-        if (previewTagEl) previewTagEl.style.display = 'none';
-        document.getElementById('timer-days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
-        document.getElementById('timer-hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-        document.getElementById('timer-mins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-        document.getElementById('timer-secs').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-      }
-      setInterval(tickCountdown, 1000);
-      tickCountdown();
-
+      /* === PART 2: FIREWORKS === */
       const overlayCanvas = document.getElementById('celebration-overlay-canvas');
       const oCtx = overlayCanvas.getContext('2d');
       let overlayParticles = [];
@@ -1405,19 +1324,6 @@
       adminPwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyAndEnterAdmin(adminPwInput.value, adminPwError); });
       document.getElementById('tb-enter-admin-top-btn').addEventListener('click', openAdminPasswordModal);
 
-      // Preview Countdown
-      const previewCelebrateBtn = document.getElementById('tb-preview-celebrate-btn');
-      if (previewCelebrateBtn) {
-        previewCelebrateBtn.addEventListener('click', () => {
-          if (!isAnyAdmin()) return;
-          superHostCountdownPreview = !superHostCountdownPreview;
-          previewCelebrateBtn.textContent = superHostCountdownPreview ? '⏱️ กลับสู่นับถอยหลัง' : '👁️ พรีวิวจบ Countdown';
-          previewCelebrateBtn.classList.toggle('green-status', superHostCountdownPreview);
-          tickCountdown();
-          if (superHostCountdownPreview) { triggerGrandConfetti(); triggerHapticVibration(40); }
-        });
-      }
-
       // Change Admin Password
       const changePwModal = document.getElementById('change-pw-modal');
       document.getElementById('tb-change-pw-btn').addEventListener('click', () => {
@@ -1636,6 +1542,10 @@
 
       document.getElementById('btn-leave-party').addEventListener('click', () => {
         if (!mySessionGuestId) return;
+        if (isGuestInActiveCircularLoop(mySessionGuestId)) {
+          alert('ไม่สามารถออกจากงานได้ขณะกำลังอยู่ในรอบแลกของขวัญ');
+          return;
+        }
         askSafetyConfirm(
           'ออกจากงานปาร์ตี้?',
           'หากออกตอนนี้ ชื่อของคุณและสิทธิ์ในคิวแลกของขวัญจะถูกลบออกจากห้อง ต้องการออกใช่หรือไม่?',
@@ -1655,6 +1565,7 @@
       });
 
       function markScreenSleep() {
+        stopFirebasePolling();
         const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
         if (me && !me.isIdle) {
           me.isIdle = true;
@@ -1686,7 +1597,10 @@
 
       async function handleScreenWake() {
         if (document.visibilityState === 'visible' && isAnyAdmin()) await requestHostWakeLock();
-        if (getFirebaseRootUrl()) await fetchFirebaseRoomOnce();
+        if (document.visibilityState === 'visible' && getFirebaseRootUrl()) {
+          startFirebasePolling();
+          await fetchFirebaseRoomOnce();
+        }
         const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
         if (me) {
           if (me.isIdle) {
@@ -1738,8 +1652,14 @@
           const me = state.guests.find(g => g.id === state.deviceRole);
           const nm = me ? me.name : 'ผู้เข้าร่วม';
           const myWonList = getActivePrizeAlerts().filter(a => a && Array.isArray(a.targetGuestIds) && a.targetGuestIds.includes(state.deviceRole));
+          const lockedInLoop = isGuestInActiveCircularLoop(state.deviceRole);
           tbLbl.textContent = nm;
           leaveBtn.style.display = 'inline-flex';
+          leaveBtn.disabled = lockedInLoop;
+          leaveBtn.style.opacity = lockedInLoop ? '0.55' : '';
+          leaveBtn.style.cursor = lockedInLoop ? 'not-allowed' : '';
+          leaveBtn.title = lockedInLoop ? 'ไม่สามารถออกจากงานได้ขณะกำลังอยู่ในรอบแลกของขวัญ' : '';
+          leaveBtn.textContent = lockedInLoop ? '🔒 อยู่ในรอบเกม' : '🚪 ออกจากงาน';
           if (myWonList.length > 0) {
             myPrizesBtn.style.display = 'inline-flex';
             myPrizesBtn.textContent = `🏆 รางวัลของฉัน (${myWonList.length})`;
@@ -1754,12 +1674,6 @@
           myPrizesBtn.style.display = 'none';
         }
 
-        if (!isAdmin && superHostCountdownPreview) {
-          superHostCountdownPreview = false;
-          const prevBtn = document.getElementById('tb-preview-celebrate-btn');
-          if (prevBtn) { prevBtn.textContent = '👁️ พรีวิวจบ Countdown'; prevBtn.classList.remove('green-status'); }
-          tickCountdown();
-        }
         const myGuest = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
         document.getElementById('gatekeeper-checkin-form').style.display = myGuest ? 'none' : 'block';
         document.getElementById('gatekeeper-already-registered-box').style.display = myGuest ? 'block' : 'none';
@@ -2649,6 +2563,17 @@
             });
           } catch (e) {}
         }
+        startFirebasePolling();
+      }
+
+      function stopFirebasePolling() {
+        if (fbPollTimer) { clearInterval(fbPollTimer); fbPollTimer = null; }
+      }
+
+      function startFirebasePolling() {
+        stopFirebasePolling();
+        if (!getFirebaseRootUrl()) return;
+        if (document.visibilityState === 'hidden') return;
         fbPollTimer = setInterval(fetchFirebaseRoomOnce, 5000);
       }
 
