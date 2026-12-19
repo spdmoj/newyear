@@ -281,11 +281,11 @@
     }
 
     .guest-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; }
-    .guest-avatar-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; position: relative; }
+    .guest-avatar-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; position: relative; }
     .guest-avatar-card.is-me { border-color: var(--brand); background: rgba(245, 158, 11, 0.08); }
     .guest-avatar-card.is-grace { opacity: 0.65; border-style: dashed; }
     .guest-avatar-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
-    .guest-badge { font-size: 10px; color: var(--brand); background: rgba(245, 158, 11, 0.12); padding: 2px 6px; border-radius: 99px; display: inline-block; margin-top: 4px; }
+    .guest-badge { font-size: 10px; color: var(--brand); background: rgba(245, 158, 11, 0.12); padding: 2px 5px; border-radius: 99px; display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
 
     .wheel-container-wrap { display: flex; flex-direction: column; align-items: center; position: relative; margin: 10px auto; width: 100%; max-width: min(300px, calc(100vw - 52px)); }
     @media (min-width: 640px) { .wheel-container-wrap { max-width: 360px; } }
@@ -651,15 +651,15 @@
               จำชื่อไว้ตลอดไป <strong>จนกว่าจะกดออกเอง หรือ Host กดลบออก</strong> สามารถล็อกหน้าจอหรือสลับแอปไปถ่ายรูปได้โดยชื่อไม่หลุด หากได้รับรางวัลหรือถึงคิวแลกของขวัญ ป๊อปอัพจะเด้งแจ้งเตือนทันทีเมื่อเปิดจอกลับมา
             </p>
             <div id="gatekeeper-checkin-form">
-              <label class="field-label" for="gatekeeper-guest-name-input">ชื่อเล่น และ กลุ่ม เช่น ฝ้าย/ติดตาม</label>
-              <input type="text" id="gatekeeper-guest-name-input" class="input" maxlength="40" placeholder="ชื่อเล่น และ กลุ่ม เช่น ฝ้าย/ติดตาม">
+              <label class="field-label" for="gatekeeper-guest-name-input">ชื่อเล่น และ กลุ่ม เช่น ฝ้าย ติดตาม</label>
+              <input type="text" id="gatekeeper-guest-name-input" class="input" maxlength="40" placeholder="ชื่อเล่น และ กลุ่ม เช่น ฝ้าย ติดตาม">
               <div style="margin: 10px 0 4px;">
                 <label class="checkbox-label" style="font-size: 13px; color: var(--ink); background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); padding: 10px 12px; border-radius: 10px; width: 100%;">
                   <input type="checkbox" id="gatekeeper-gift-optin" checked>
                   <span>🎁 <strong>ฉันนำของขวัญมาร่วมจับสลากแลกของขวัญ</strong></span>
                 </label>
               </div>
-              <p id="gatekeeper-error-text" class="error-msg">กรุณาระบุชื่อเล่น และ กลุ่ม เช่น ฝ้าย/ติดตาม</p>
+              <p id="gatekeeper-error-text" class="error-msg">กรุณาระบุชื่อเล่น และ กลุ่ม เช่น ฝ้าย ติดตาม</p>
               <button id="btn-gatekeeper-submit" type="button" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
                 🎟️ ลงชื่อเข้างานด้วยมือถือเครื่องนี้ ➔
               </button>
@@ -1536,7 +1536,7 @@
 
         const name = guestInput.value.replace(/\s+/g, ' ').trim();
         if (!name) {
-          guestError.textContent = 'กรุณาระบุชื่อเล่น และ กลุ่ม เช่น ฝ้าย/ติดตาม';
+          guestError.textContent = 'กรุณาระบุชื่อเล่น และ กลุ่ม เช่น ฝ้าย ติดตาม';
           guestError.classList.add('visible');
           return;
         }
@@ -1781,10 +1781,11 @@
             const card = document.createElement('div');
             card.className = 'guest-avatar-card' + (state.deviceRole === g.id ? ' is-me' : '') + (g.isIdle ? ' is-grace' : '');
             const del = isAdmin ? `<button type="button" class="btn btn-ghost-danger" style="position:absolute;top:4px;right:4px;min-height:22px;padding:2px 6px;font-size:10px;" onclick="removeGuest('${escapeHtml(g.id)}')">ลบ</button>` : '';
-            const statusTxt = g.isIdle ? ' • 💤 พักจอ' : ' • 🟢';
+            const statusTxt = g.isIdle ? ' • 💤 พัก' : ' • 🟢';
             const isGiftOut = (g.joinGift === false) || (Array.isArray(state.giftExchangeExclusions) && state.giftExchangeExclusions.includes(g.id));
-            const giftTag = isGiftOut ? ' • 🚫 งดแลก' : ' • 🎁 แลก';
-            card.innerHTML = `${del}<div style="font-size:20px;margin-top:2px;">${icons[idx % icons.length]}</div><div class="guest-avatar-name">${escapeHtml(g.name)}</div><div class="guest-badge">#${idx + 1}${state.deviceRole === g.id ? ' • คุณ' : statusTxt}${giftTag}</div>`;
+            const giftTag = isGiftOut ? ' • 🚫 งด' : ' • 🎁 แลก';
+            const badgeTitle = `${g.isIdle ? 'พักหน้าจอ' : 'ออนไลน์'} • ${isGiftOut ? 'งดแลกของขวัญ' : 'ร่วมแลกของขวัญ'}`;
+            card.innerHTML = `${del}<div style="font-size:20px;margin-top:2px;">${icons[idx % icons.length]}</div><div class="guest-avatar-name">${escapeHtml(g.name)}</div><div class="guest-badge" title="${escapeHtml(badgeTitle)}">#${idx + 1}${state.deviceRole === g.id ? ' • คุณ' : statusTxt}${giftTag}</div>`;
             grid.appendChild(card);
           });
         }
