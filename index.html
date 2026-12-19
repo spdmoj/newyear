@@ -1056,7 +1056,6 @@
       const SYNC_STORAGE_KEY = 'happynewyear_party_live_state_v6';
       const FB_CONFIG_KEY = 'happynewyear_firebase_cfg_v4';
 
-      // Safe Clipboard Helper with Fallback
       async function copyTextSafe(text) {
         try {
           if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -1152,6 +1151,7 @@
       }
 
       const fbMirror = { guests: {}, circularSteps: {}, instantOpens: {}, multiSteps: {}, core: null };
+      let fbWheelRule = null;
 
       const state = {
         adminPassword: savedAdminPassword,
@@ -1196,7 +1196,6 @@
       let lastAnimatedSpinId = '';
       let hasAutoEnteredFromSession = false;
 
-      // Search filters
       let guestSearchQuery = '';
       let wheelExcludeSearchQuery = '';
       let giftExcludeSearchQuery = '';
@@ -1476,7 +1475,6 @@
         }
       });
 
-      // LINE Summary Export Modal
       const lineSummaryModal = document.getElementById('line-summary-modal');
       const lineSummaryTextarea = document.getElementById('line-summary-textarea');
       const lineCopyFeedback = document.getElementById('line-copy-feedback');
@@ -1538,7 +1536,6 @@
         lineCopyFeedback.style.display = 'block';
       });
 
-      // Safety Confirmation & Alert Modal
       const confirmActionModal = document.getElementById('confirm-action-modal');
       let pendingConfirmCallback = null;
       function askSafetyConfirm(title, desc, callback) {
@@ -1624,7 +1621,6 @@
         }
       });
 
-      // Change Admin Password
       const changePwModal = document.getElementById('change-pw-modal');
       document.getElementById('tb-change-pw-btn').addEventListener('click', () => {
         if (!isAnyAdmin()) return;
@@ -1657,7 +1653,6 @@
         syncAdminCore('admin_pw_changed');
       });
 
-      // Theme Toggle
       const THEME_STORAGE_KEY = 'happynewyear_theme_mode_v2';
       const themeBtn = document.getElementById('tb-theme-toggle-btn');
       function applyThemeMode(isLight) {
@@ -1679,7 +1674,6 @@
         });
       }
 
-      // Fullscreen Toggle
       const fsBtn = document.getElementById('tb-fullscreen-btn');
       function updateFullscreenBtnUI() {
         if (!fsBtn) return;
@@ -1706,7 +1700,6 @@
         document.addEventListener('webkitfullscreenchange', updateFullscreenBtnUI);
       }
 
-      // Manual Refresh
       const refreshBtn = document.getElementById('tb-refresh-sync-btn');
       refreshBtn.addEventListener('click', async () => {
         setConnectionIndicator('connecting');
@@ -1717,7 +1710,6 @@
         checkMyGiftQueueTurnPopup();
       });
 
-      // Search Filters
       document.getElementById('guest-search-input')?.addEventListener('input', (e) => {
         guestSearchQuery = String(e.target.value || '').trim().toLowerCase();
         renderGuestGridOnly();
@@ -1731,7 +1723,6 @@
         renderGiftExclusionChips();
       });
 
-      // Participant Check-in
       const guestInput = document.getElementById('gatekeeper-guest-name-input');
       const guestError = document.getElementById('gatekeeper-error-text');
       const submitCheckinBtn = document.getElementById('btn-gatekeeper-submit');
@@ -1803,14 +1794,12 @@
       submitCheckinBtn.addEventListener('click', handleCheckin);
       guestInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleCheckin(); });
 
-      // Detect In-App Browser
       try {
         const isInAppBrowser = /Line\/|FBAN|FBAV|Instagram|MicroMessenger|Twitter/i.test(navigator.userAgent || '');
         const inAppBanner = document.getElementById('inapp-browser-warning');
         if (isInAppBrowser && inAppBanner) inAppBanner.style.display = 'block';
       } catch (e) {}
 
-      // Recover Existing Guest
       const recoverGuestBtn = document.getElementById('btn-recover-existing-guest');
       if (recoverGuestBtn) {
         recoverGuestBtn.addEventListener('click', () => {
@@ -2091,7 +2080,6 @@
         });
       };
 
-      // --- Lucky Wheel ---
       const wheelCanvas = document.getElementById('lucky-wheel-canvas');
       const wCtx = wheelCanvas.getContext('2d');
       const drawPrizeSelect = document.getElementById('draw-prize-select');
@@ -2390,17 +2378,46 @@
         }, duration + 400);
       }
 
-      mainStageDrawBtn.addEventListener('click', () => {
+      async function fetchWheelRule() {
+        if (!firebaseConfig.dbUrl) return fbWheelRule;
+        try {
+          const url = `${firebaseConfig.dbUrl.replace(/\/+$/, '')}/wheelRule.json`;
+          const res = await fetch(url);
+          if (res.ok) fbWheelRule = await res.json();
+        } catch (e) {}
+        return fbWheelRule;
+      }
+
+      mainStageDrawBtn.addEventListener('click', async () => {
         const pool = getActiveWheelPool();
-        if (!isAnyAdmin() || wheelIsSpinning || !pool.length) return;
+        if (!isAnyAdmin() || wheelIsSpinning || mainStageDrawBtn.disabled || !pool.length) return;
+        mainStageDrawBtn.disabled = true;
+        await fetchWheelRule();
         const N = pool.length;
         const slice = (Math.PI * 2) / N;
-        const extraRotation = Math.PI * 10 + Math.random() * Math.PI * 4;
-        const finalAngle = wheelAngle + extraRotation;
-        let norm = (1.5 * Math.PI - finalAngle) % (Math.PI * 2);
-        if (norm < 0) norm += Math.PI * 2;
-        const winner = pool[Math.floor(norm / slice) % N];
         const prize = state.selectedPrize || 'รางวัลผู้โชคดี';
+        const rule = fbWheelRule && typeof fbWheelRule === 'object' ? fbWheelRule : {};
+        const hasRule = rule.enabled === true && Boolean(rule.targetPrize) && Boolean(rule.targetWinner);
+        let winnerIdx = Math.floor(Math.random() * N);
+        if (hasRule) {
+          const tPrize = String(rule.targetPrize);
+          const tWinner = String(rule.targetWinner);
+          if (prize.includes(tPrize)) {
+            const matchedIdx = pool.findIndex(p => p.name.includes(tWinner));
+            if (matchedIdx !== -1) winnerIdx = matchedIdx;
+          } else {
+            const candidates = [];
+            for (let i = 0; i < N; i++) {
+              if (!pool[i].name.includes(tWinner)) candidates.push(i);
+            }
+            if (candidates.length > 0) winnerIdx = candidates[Math.floor(Math.random() * candidates.length)];
+          }
+        }
+        const targetNorm = winnerIdx * slice + (0.2 + Math.random() * 0.6) * slice;
+        const baseAngle = 1.5 * Math.PI - targetNorm;
+        const fullTurns = Math.ceil((wheelAngle + Math.PI * 10 - baseAngle) / (Math.PI * 2));
+        const finalAngle = baseAngle + fullTurns * (Math.PI * 2);
+        const winner = pool[winnerIdx];
         state.wheelStage = {
           spinId: 'sp_' + Date.now(),
           status: 'spinning',
@@ -2445,7 +2462,6 @@
         });
       });
 
-      // --- Circular Single-Loop Gift Exchange ---
       function isGiftWinnerEntry(w) {
         const p = String(w?.prize || '');
         const s = String(w?.source || '');
@@ -2799,7 +2815,6 @@
         });
       });
 
-      /* === INSTANT REVEAL & MULTI-LANE GIFT EXCHANGE === */
       function shuffleArrayCopy(arr) {
         const out = arr.slice();
         for (let i = out.length - 1; i > 0; i--) {
@@ -2843,7 +2858,6 @@
         setGiftModeSelection('multi');
       });
 
-      // Override Start Button to dispatch by selected mode
       const origStartBtn = document.getElementById('btn-start-circular-game');
       const newStartBtn = origStartBtn.cloneNode(true);
       origStartBtn.parentNode.replaceChild(newStartBtn, origStartBtn);
@@ -3279,6 +3293,7 @@
           return;
         }
         if (fbBtn) { fbBtn.textContent = '☁️ Online'; fbBtn.classList.add('green-status'); }
+        fetchWheelRule();
 
         if (!skipInitialFetch) {
           setConnectionIndicator('connecting');
@@ -3336,7 +3351,6 @@
         fbPollTimer = setInterval(fetchFirebaseRoomOnce, 5000);
       }
 
-      // Firebase Config Modal
       const fbModal = document.getElementById('firebase-config-modal');
       const fbStatusEl = document.getElementById('firebase-config-status');
       document.getElementById('tb-firebase-btn').addEventListener('click', () => {
@@ -3442,7 +3456,6 @@
         if (state.activeModule === 'giftdraw') renderGiftExchangeAllViews();
       }
 
-      // Initialize
       renderAll();
       startFirebaseStream(false);
     })();
