@@ -1,0 +1,2685 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+  <title>Mobile Party Webapp — ฉลองปีใหม่ I Love My (Dream) Job</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* === 1. MOBILE-FIRST DESIGN TOKENS & BASE === */
+    :root {
+      --bg: #0e1629;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #1e2f56 0%, #0a1020 85%);
+      --surface: #16223b;
+      --surface-elevated: #223254;
+      --border: #334e80;
+      --ink: #ffffff;
+      --muted: #cbd5e1;
+      --brand: #f59e0b;
+      --brand-hover: #d97706;
+      --brand-ink: #020617;
+      --accent: #ec4899;
+      --brand-soft: rgba(245, 158, 11, 0.16);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.16);
+      --success: #10b981;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.5);
+      --font: "Prompt", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      background-image: var(--bg-gradient);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    /* === 2. COMPACT MOBILE HEADER === */
+    .top-toolbar {
+      background: rgba(9, 14, 26, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 8px 12px;
+    }
+    .toolbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tb-label-text { display: inline; }
+    @media (max-width: 639px) {
+      .top-toolbar { padding: 6px 8px; }
+      .toolbar-inner { flex-wrap: nowrap; gap: 6px; }
+      .logo-badge { gap: 6px; min-width: 0; flex-shrink: 1; }
+      .logo-icon { width: 28px; height: 28px; font-size: 14px; }
+      .toolbar-center { flex-wrap: nowrap; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; flex-shrink: 0; }
+      .toolbar-center::-webkit-scrollbar { display: none; }
+      #tb-identity-pill { display: none; }
+      #tb-joined-pill .tb-label-text,
+      #tb-refresh-sync-btn .tb-label-text,
+      #tb-theme-toggle-btn .tb-label-text,
+      #tb-fullscreen-btn .tb-label-text { display: none; }
+      .toolbar-btn, .toolbar-static-pill { padding: 4px 7px; font-size: 11px; min-height: 28px; flex-shrink: 0; }
+    }
+    .logo-badge { display: flex; align-items: center; gap: 8px; }
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .toolbar-center { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .toolbar-btn, .toolbar-static-pill {
+      background: #10192e;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .toolbar-btn { cursor: pointer; transition: all 0.15s ease; min-height: 32px; }
+    .toolbar-btn:hover { background: var(--surface-elevated); border-color: var(--brand); }
+    .toolbar-btn.green-status { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: #a7f3d0; }
+    .toolbar-btn.orange-status { background: rgba(245, 158, 11, 0.2); border-color: var(--brand); color: #fde68a; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 6px; position: relative; z-index: 10; }
+    @media (min-width: 768px) { .container { padding: 16px; } }
+
+    /* === 3. HERO COUNTDOWN === */
+    .hero-countdown {
+      text-align: center;
+      padding: 16px 12px 18px;
+      position: relative;
+      background: linear-gradient(180deg, #131c33 0%, #0a1020 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 768px) { .hero-countdown { padding: 22px 16px 26px; margin-bottom: 20px; } }
+    .announcement-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fde68a;
+      margin-bottom: 8px;
+    }
+    .countdown-title-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 0 0 2px; font-weight: 600; }
+    .grand-countdown-title { font-size: clamp(19px, 5vw, 34px); font-weight: 800; line-height: 1.2; color: #fff; margin: 0 0 6px; transition: font-size 0.35s ease, margin 0.35s ease; }
+    .hero-countdown.is-celebrating {
+      min-height: 165px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    @media (min-width: 768px) {
+      .hero-countdown.is-celebrating { min-height: 210px; padding: 36px 24px; }
+    }
+    .hero-countdown.is-celebrating .grand-countdown-title {
+      font-size: clamp(24px, 6.2vw, 48px);
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+    .grand-countdown-title span { background: linear-gradient(to right, #fde68a, #f59e0b, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .grand-countdown-subtitle { font-size: 11px; color: var(--muted); margin: 0 0 12px; }
+    .countdown-timer-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 360px; margin: 0 auto; }
+    .timer-circle-card { background: rgba(17, 26, 46, 0.85); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; }
+    .timer-circle-card .value { font-size: 20px; font-weight: 800; color: var(--brand); line-height: 1.1; display: block; }
+    @media (min-width: 640px) { .timer-circle-card .value { font-size: 24px; } }
+    .timer-circle-card .label { font-size: 10px; color: var(--muted); }
+
+    /* === 4. NAVIGATION TABS (3 COLUMNS) === */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 768px) {
+      .action-grid { gap: 10px; margin-bottom: 20px; }
+    }
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      box-shadow: var(--shadow);
+      transition: all 0.15s ease;
+    }
+    @media (min-width: 860px) {
+      .action-card { flex-direction: row; text-align: left; padding: 12px 14px; gap: 12px; }
+    }
+    .action-card:hover { border-color: var(--brand); background: var(--surface-elevated); }
+    .action-card.active { border-color: var(--brand); background: rgba(245, 158, 11, 0.14); box-shadow: 0 0 14px rgba(245, 158, 11, 0.2); }
+    .action-icon-wrap { width: 34px; height: 34px; border-radius: 10px; background: #0f172a; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
+    .action-info { min-width: 0; width: 100%; }
+    .action-badge { font-size: 9px; font-weight: 700; color: var(--brand); display: none; }
+    @media (min-width: 860px) { .action-badge { display: block; text-transform: uppercase; } }
+    .action-title { font-size: 12px; font-weight: 700; margin: 0; color: var(--ink); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .action-title-full { display: none; }
+    .action-title-short { display: inline; }
+    @media (min-width: 860px) {
+      .action-title { font-size: 13px; white-space: normal; overflow: visible; text-overflow: clip; }
+      .action-title-short { display: none; }
+      .action-title-full { display: inline; }
+    }
+
+    .module-split-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 1024px) { .module-split-layout { grid-template-columns: 1.38fr 0.72fr; gap: 20px; } }
+
+    .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+    @media (min-width: 640px) { .panel-card { padding: 20px; } }
+    .panel-title-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
+    .panel-title { font-size: 15px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 6px; }
+    .meta-caption { font-size: 11px; color: var(--muted); }
+
+    /* === 5. BUTTONS & INPUTS === */
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-draw { width: 100%; max-width: 340px; font-size: 16px; min-height: 48px; padding: 12px 24px; border-radius: 999px; background: linear-gradient(135deg, var(--brand), #ea580c); color: #fff; box-shadow: 0 8px 20px -4px rgba(245, 158, 11, 0.45); }
+    .btn-primary { background: var(--brand); color: var(--brand-ink); }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+    .btn-secondary { background: var(--surface-elevated); color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .btn-ghost-danger { background: transparent; color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); min-height: 34px; padding: 6px 10px; font-size: 12px; }
+    .btn-ghost-danger:hover:not(:disabled) { background: var(--danger-soft); border-color: var(--danger); }
+
+    .input, .select, .textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      color: var(--ink);
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      min-height: 44px;
+      padding: 10px 12px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--brand); }
+    .field-label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .checkbox-label { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+    .checkbox-label input { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer; flex-shrink: 0; }
+    .input-row-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .input-row-group > .input, .input-row-group > .select { flex: 1; min-width: 120px; }
+    .error-msg { color: #fca5a5; font-size: 12px; margin-top: 6px; display: none; }
+    .error-msg.visible { display: block; }
+    .empty-state { text-align: center; padding: 22px 14px; border: 1px dashed var(--border); border-radius: var(--radius-sm); color: var(--muted); font-size: 13px; }
+
+    /* === 6. GATEKEEPER & ACTIVITY MODULES === */
+    .gatekeeper-grid { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 560px; margin: 0 auto 20px; }
+    .gatekeeper-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+
+    .single-player-banner {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.2), rgba(16, 185, 129, 0.16));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .guest-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; }
+    .guest-avatar-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; position: relative; }
+    .guest-avatar-card.is-me { border-color: var(--brand); background: rgba(245, 158, 11, 0.08); }
+    .guest-avatar-card.is-grace { opacity: 0.65; border-style: dashed; }
+    .guest-avatar-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+    .guest-badge { font-size: 10px; color: var(--brand); background: rgba(245, 158, 11, 0.12); padding: 2px 6px; border-radius: 99px; display: inline-block; margin-top: 4px; }
+
+    .wheel-container-wrap { display: flex; flex-direction: column; align-items: center; position: relative; margin: 10px auto; width: 100%; max-width: min(300px, calc(100vw - 52px)); }
+    @media (min-width: 640px) { .wheel-container-wrap { max-width: 360px; } }
+    .wheel-arrow { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 24px solid var(--danger); z-index: 20; }
+    #lucky-wheel-canvas { background: #0d1323; border: 6px solid var(--border); border-radius: 50%; box-shadow: 0 0 26px rgba(37, 99, 235, 0.35); width: 100%; max-width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; }
+    .slot-stage-inner { background: #090e1a; border: 2px solid var(--border); border-radius: var(--radius); padding: 14px 12px; text-align: center; margin-top: 10px; }
+    .slot-stage-inner.rolling { border-color: var(--brand); }
+    .slot-stage-inner.winner { border-color: var(--success); }
+    .slot-prize-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); margin-bottom: 4px; }
+    .stage-slot-title { font-size: clamp(18px, 4.5vw, 28px); font-weight: 800; color: #fff; margin: 4px 0; }
+    .prize-tags-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .prize-tag-chip { background: #0f172a; border: 1px solid var(--border); border-radius: 99px; padding: 4px 10px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; }
+    .prize-tag-chip button { background: rgba(244, 63, 94, 0.18); border: none; color: #fda4af; border-radius: 50%; width: 18px; height: 18px; cursor: pointer; font-size: 11px; padding: 0; }
+
+    .wheel-exclude-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .wheel-exclude-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .wheel-exclude-chip {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-family: var(--font);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .wheel-exclude-chip.is-excluded {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: var(--danger);
+      color: #fda4af;
+      text-decoration: line-through;
+    }
+    .wheel-exclude-chip.is-won {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: var(--brand);
+      color: #fde68a;
+    }
+
+    .gift-reveal-box { background: #090e1a; border: 2px dashed var(--brand); border-radius: var(--radius); padding: 22px 14px; margin: 10px 0; text-align: center; cursor: pointer; }
+
+    .item-list { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: #0f172a; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; }
+    .item-meta { font-size: 11px; color: var(--brand); margin-top: 2px; }
+
+    #celebration-overlay-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 45; }
+    .interactive-fireworks-container { position: absolute; inset: 0; z-index: 1; cursor: crosshair; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: linear-gradient(180deg, #172340 0%, #0d1527 100%); border: 2px solid var(--brand); border-radius: 20px; max-width: 440px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 22px 18px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.75); }
+
+    /* Status Pill & Dynamic Tone Classes */
+    .status-pill-waiting { color: #fde68a; font-weight: 600; }
+    .status-pill-active { color: #6ee7b7; font-weight: 600; }
+    .status-pill-done { color: #94a3b8; font-weight: 600; }
+    .status-pill-closed { color: #fda4af; font-weight: 600; }
+    .status-pill-info { color: #bae6fd; font-weight: 600; }
+    .stage-slot-title.is-winner-text { color: #fde68a; }
+
+    /* === 7. LIGHT MODE THEME === */
+    body.light-mode {
+      --bg: #f1f5f9;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #ffffff 0%, #e2e8f0 88%);
+      --surface: #ffffff;
+      --surface-elevated: #f8fafc;
+      --border: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --brand: #d97706;
+      --brand-hover: #b45309;
+      --brand-ink: #ffffff;
+      --brand-soft: rgba(217, 119, 6, 0.14);
+      --shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.1);
+    }
+    body.light-mode .top-toolbar { background: rgba(255, 255, 255, 0.94); }
+    body.light-mode .toolbar-btn,
+    body.light-mode .toolbar-static-pill { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+    body.light-mode .toolbar-btn:hover { background: #e2e8f0; border-color: var(--brand); }
+    body.light-mode .toolbar-btn.green-status { background: rgba(16, 185, 129, 0.16); color: #065f46; border-color: #10b981; }
+    body.light-mode .toolbar-btn.orange-status { background: rgba(245, 158, 11, 0.18); color: #92400e; border-color: #f59e0b; }
+    body.light-mode .hero-countdown { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); }
+    body.light-mode .announcement-banner { background: rgba(245, 158, 11, 0.15); color: #92400e; border-color: rgba(217, 119, 6, 0.4); }
+    body.light-mode .grand-countdown-title { color: #0f172a; }
+    body.light-mode .timer-circle-card { background: #ffffff; border-color: #cbd5e1; }
+    body.light-mode .action-card.active { background: rgba(245, 158, 11, 0.16); border-color: var(--brand); }
+    body.light-mode .action-icon-wrap { background: #f1f5f9; }
+    body.light-mode .input,
+    body.light-mode .select,
+    body.light-mode .textarea { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+    body.light-mode .btn-secondary { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    body.light-mode .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+    body.light-mode .btn-ghost-danger { color: #be123c; border-color: rgba(225, 29, 72, 0.4); }
+    body.light-mode .gatekeeper-panel { background: #ffffff !important; }
+    body.light-mode .single-player-banner { background: linear-gradient(90deg, rgba(37, 99, 235, 0.1), rgba(16, 185, 129, 0.1)); color: #0f172a; }
+    body.light-mode .guest-avatar-card,
+    body.light-mode .slot-stage-inner,
+    body.light-mode .gift-reveal-box,
+    body.light-mode .item-row,
+    body.light-mode .prize-tag-chip { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+    body.light-mode .stage-slot-title { color: #0f172a; }
+    body.light-mode .slot-prize-badge { color: #92400e; background: rgba(217, 119, 6, 0.14); }
+    body.light-mode .action-badge,
+    body.light-mode .item-meta { color: #b45309; }
+    body.light-mode .guest-badge { color: #92400e; background: rgba(245, 158, 11, 0.16); }
+    body.light-mode .guest-avatar-card.is-me { border-color: var(--brand); background: rgba(245, 158, 11, 0.12); }
+    body.light-mode .slot-stage-inner.rolling { border-color: var(--brand); }
+    body.light-mode .slot-stage-inner.winner { border-color: var(--success); }
+    body.light-mode .modal-card { background: #ffffff; color: #0f172a; }
+    body.light-mode .modal-card h2,
+    body.light-mode .modal-card h3 { color: #0f172a; }
+    body.light-mode #tb-identity-label { color: #b45309 !important; }
+    body.light-mode .wheel-exclude-chip { background: rgba(16, 185, 129, 0.14); color: #065f46; }
+    body.light-mode .wheel-exclude-chip.is-excluded { background: rgba(244, 63, 94, 0.14); color: #be123c; }
+    body.light-mode .wheel-exclude-chip.is-won { background: rgba(245, 158, 11, 0.18); color: #92400e; }
+
+    body.light-mode .status-pill-waiting { color: #b45309; }
+    body.light-mode .status-pill-active { color: #047857; }
+    body.light-mode .status-pill-done { color: #475569; }
+    body.light-mode .status-pill-closed { color: #be123c; }
+    body.light-mode .status-pill-info { color: #0369a1; }
+    body.light-mode .stage-slot-title.is-winner-text { color: #b45309; }
+
+    body.light-mode [style*="color: #fff"],
+    body.light-mode [style*="color:#fff"] { color: #0f172a !important; }
+    body.light-mode [style*="color: #fde68a"],
+    body.light-mode [style*="color:#fde68a"] { color: #b45309 !important; }
+    body.light-mode [style*="color: #a7f3d0"],
+    body.light-mode [style*="color:#a7f3d0"],
+    body.light-mode [style*="color: #6ee7b7"],
+    body.light-mode [style*="color:#6ee7b7"] { color: #047857 !important; }
+    body.light-mode [style*="color: #cbd5e1"],
+    body.light-mode [style*="color:#cbd5e1"],
+    body.light-mode [style*="color: #e2e8f0"],
+    body.light-mode [style*="color:#e2e8f0"] { color: #334155 !important; }
+    body.light-mode [style*="color: #94a3b8"],
+    body.light-mode [style*="color:#94a3b8"] { color: #475569 !important; }
+    body.light-mode [style*="color: #bae6fd"],
+    body.light-mode [style*="color:#bae6fd"],
+    body.light-mode [style*="color: #7dd3fc"],
+    body.light-mode [style*="color:#7dd3fc"] { color: #0369a1 !important; }
+    body.light-mode [style*="color: #fda4af"],
+    body.light-mode [style*="color:#fda4af"],
+    body.light-mode [style*="color: #fca5a5"],
+    body.light-mode [style*="color:#fca5a5"] { color: #be123c !important; }
+    body.light-mode [style*="color:var(--brand)"],
+    body.light-mode [style*="color: var(--brand)"] { color: #b45309 !important; }
+
+    body.light-mode [style*="background: #0b1222"],
+    body.light-mode [style*="background:#0b1222"],
+    body.light-mode [style*="background: #070b14"],
+    body.light-mode [style*="background:#070b14"],
+    body.light-mode [style*="background: #090e1a"],
+    body.light-mode [style*="background:#090e1a"],
+    body.light-mode [style*="background: rgba(15, 23, 42"] { background: #f8fafc !important; color: #0f172a !important; }
+
+    body.light-mode .btn-primary,
+    body.light-mode .btn-primary *,
+    body.light-mode .btn-draw,
+    body.light-mode .btn-draw *,
+    body.light-mode #btn-confirm-modal-ok { color: #ffffff !important; }
+    body.light-mode #firebase-rules-code { background: #0f172a !important; color: #34d399 !important; }
+    #gift-loop-complete-summary { color: #f1f5f9; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); }
+    #gift-loop-complete-summary strong { color: #fde68a; }
+    body.light-mode #gift-loop-complete-summary { color: #0f172a !important; background: #f8fafc !important; border-color: #cbd5e1 !important; }
+    body.light-mode #gift-loop-complete-summary strong { color: #b45309 !important; }
+  </style>
+</head>
+<body class="light-mode">
+  <canvas id="celebration-overlay-canvas"></canvas>
+
+  <!-- 1. Winner Notification Modal -->
+  <div class="modal-backdrop" id="winner-popup-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size: 48px; line-height: 1.1; margin-bottom: 6px;">🏆🎉</div>
+      <span class="slot-prize-badge" id="winner-popup-tag">แจ้งเตือนผู้โชคดี!</span>
+      <h2 id="winner-popup-title" style="font-size: 20px; font-weight: 800; color: #fde68a; margin: 8px 0;">ยินดีด้วย! คุณได้รับรางวัล!</h2>
+      <div id="winner-popup-desc" style="font-size: 14px; color: #fff; margin: 8px 0 14px;">-</div>
+      <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); border-radius: 10px; padding: 10px; font-size: 12px; color: #a7f3d0; margin-bottom: 14px;">
+        📱 แสดงหน้าจอมือถือนี้กับผู้จัดงาน (Host) เพื่อรับของรางวัลได้เลย!
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-close-winner-popup" style="width: 100%;">✨ รับทราบ / ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+  <!-- 2. Queue Turn Notification Modal -->
+  <div class="modal-backdrop" id="queue-turn-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="border-color: var(--success);">
+      <div style="font-size: 48px; line-height: 1.1; margin-bottom: 6px;">🎁🔔</div>
+      <span class="slot-prize-badge" style="background: rgba(16, 185, 129, 0.2); color: #a7f3d0;">ถึงคิวของคุณแล้ว!</span>
+      <h2 id="queue-turn-modal-title" style="font-size: 20px; font-weight: 800; color: #fde68a; margin: 8px 0;">ถึงคิวคุณกดสุ่มแลกของขวัญ!</h2>
+      <p id="queue-turn-modal-desc" style="font-size: 13px; color: #cbd5e1; margin: 6px 0 16px;">ปุ่มกดสุ่มของขวัญบนมือถือของคุณปลดล็อกแล้ว กดปุ่มด้านล่างเพื่อไปสุ่มรับของขวัญได้เลย!</p>
+      <button type="button" class="btn btn-draw" id="btn-go-to-my-queue-turn" style="width: 100%;">🎁 ไปที่ปุ่มกดสุ่มของขวัญทันที ➔</button>
+    </div>
+  </div>
+
+  <!-- 3. LINE Summary Export Modal -->
+  <div class="modal-backdrop" id="line-summary-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 500px; text-align: left;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+        <h3 style="margin: 0; font-size: 17px; font-weight: 800; color: var(--brand);">📋 สรุปผลงานปาร์ตี้ (ส่งเข้า LINE)</h3>
+        <button type="button" class="btn btn-ghost-danger" id="btn-close-line-summary" style="min-height: 30px; padding: 4px 10px;">✕ ปิด</button>
+      </div>
+      <textarea id="line-summary-textarea" class="textarea" rows="11" readonly style="font-size: 13px; line-height: 1.45; margin-bottom: 10px;"></textarea>
+      <p id="line-copy-feedback" style="font-size: 12px; color: var(--success); margin: 0 0 10px; display: none; font-weight: 600;">✅ คัดลอกข้อความสรุปผลเรียบร้อย! นำไปวางในแชท LINE ได้เลย</p>
+      <button type="button" class="btn btn-primary" id="btn-copy-line-summary" style="width: 100%;">📋 คัดลอกข้อความทั้งหมดส่งเข้า LINE</button>
+    </div>
+  </div>
+
+  <!-- 4. Admin Login Modal -->
+  <div class="modal-backdrop" id="admin-pw-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="border-color: #60a5fa;">
+      <div style="font-size: 38px; margin-bottom: 4px;">🔑👑</div>
+      <h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 800;">เข้าสู่โหมดผู้จัดงาน (Host)</h3>
+      <p style="font-size: 12px; color: var(--muted); margin: 0 0 12px;">หากเครื่องนี้ลงทะเบียนเป็นผู้เล่นอยู่ ระบบจะถอดชื่อออกจากผู้เล่นทันที</p>
+      <input type="password" id="admin-pw-input" class="input" placeholder="กรอกรหัสผ่าน Host..." style="text-align: center; font-size: 18px; letter-spacing: 0.14em;">
+      <p id="admin-pw-error" class="error-msg">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองอีกครั้ง</p>
+      <div style="display: flex; gap: 8px; margin-top: 14px;">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-admin-pw" style="flex: 1;">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-admin-pw" style="flex: 1;">ยืนยันเข้าโหมด Host</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Change Admin Password Modal -->
+  <div class="modal-backdrop" id="change-pw-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 420px;">
+      <div style="font-size: 36px; margin-bottom: 4px;">🛡️🔑</div>
+      <h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 800;">เปลี่ยนรหัสผ่าน Host</h3>
+      <p style="font-size: 11px; color: var(--muted); margin: 0 0 12px;">ใช้รหัสผ่านเดียวสำหรับเข้าควบคุมทุกหมวด</p>
+      <div style="text-align: left; display: flex; flex-direction: column; gap: 10px;">
+        <div>
+          <label class="field-label" for="old-admin-pw-input">🔐 ยืนยันรหัสผ่าน Host ปัจจุบัน</label>
+          <input type="password" id="old-admin-pw-input" class="input" placeholder="กรอกรหัสผ่าน Host ปัจจุบัน...">
+        </div>
+        <div>
+          <label class="field-label" for="pw-super-input">🔑 รหัสผ่าน Host ใหม่</label>
+          <input type="text" id="pw-super-input" class="input" placeholder="ค่าเริ่มต้น: 2569">
+        </div>
+      </div>
+      <p id="change-pw-error" class="error-msg">-</p>
+      <p id="change-pw-success" style="display: none; color: var(--success); font-size: 13px; font-weight: 600; margin: 10px 0 0;">✅ บันทึกรหัสผ่าน Host ใหม่สำเร็จ!</p>
+      <div style="display: flex; gap: 8px; margin-top: 16px;">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-change-pw" style="flex: 1;">ปิด</button>
+        <button type="button" class="btn btn-primary" id="btn-save-change-pw" style="flex: 1;">บันทึกรหัสผ่าน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Firebase Realtime Database Config Modal -->
+  <div class="modal-backdrop" id="firebase-config-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="border-color: #10b981; max-width: 460px;">
+      <div style="font-size: 36px; margin-bottom: 4px;">☁️📱</div>
+      <h3 style="margin: 0 0 6px; font-size: 17px; font-weight: 800;">เชื่อมต่อ Firebase (ออนไลน์ข้ามมือถือจริง)</h3>
+      <p style="font-size: 12px; color: var(--muted); margin: 0 0 12px;">วางลิงก์ <strong>Firebase Realtime Database URL</strong> เพื่อให้มือถือทุกเครื่องซิงค์ข้อมูลห้องเดียวกันแบบเรียลไทม์</p>
+      <div style="text-align: left; display: flex; flex-direction: column; gap: 10px;">
+        <div>
+          <label class="field-label" for="firebase-db-url-input">Firebase Database URL</label>
+          <input type="text" id="firebase-db-url-input" class="input" placeholder="วางลิงก์ Firebase Database URL ที่นี่...">
+        </div>
+        <div>
+          <label class="field-label" for="firebase-room-id-input">ชื่อห้องกิจกรรม (Room ID)</label>
+          <input type="text" id="firebase-room-id-input" class="input" value="happynewyear2569">
+        </div>
+        <div style="background: rgba(15, 23, 42, 0.95); border: 1px dashed #10b981; border-radius: 10px; padding: 10px 12px; font-size: 11px; color: #cbd5e1; margin-top: 4px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+            <strong style="color: #fde68a;">🔐 สำคัญที่สุด! ตั้งค่า Firebase Rules:</strong>
+            <button type="button" class="btn btn-secondary" id="btn-copy-firebase-rules" style="min-height: 24px; padding: 2px 8px; font-size: 10px; border-color: #10b981; color: #a7f3d0;">📋 คัดลอก Rules</button>
+          </div>
+          <div style="font-size: 11px; color: var(--muted); margin-bottom: 4px;">
+            ไปที่ <strong>Firebase Console</strong> ➔ <strong>Realtime Database</strong> ➔ แท็บ <strong>Rules</strong> แล้ววางโค้ดนี้:
+          </div>
+          <pre id="firebase-rules-code" style="background: #020617; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin: 0; color: #34d399; font-family: monospace; font-size: 11px; line-height: 1.3;">{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}</pre>
+          <div id="copy-rules-feedback" style="font-size: 10px; color: #a7f3d0; margin-top: 4px; display: none; font-weight: 600;">✅ คัดลอกโค้ด Rules แล้ว! นำไปวางในแท็บ Rules ได้เลย</div>
+        </div>
+      </div>
+      <p id="firebase-config-status" style="font-size: 12px; color: #a7f3d0; margin: 10px 0 0; display: none; word-break: break-all;">-</p>
+      <div style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-ghost-danger" id="btn-disconnect-firebase">ตัดการเชื่อมต่อ</button>
+        <button type="button" class="btn btn-secondary" id="btn-close-firebase-modal" style="flex: 1;">ปิด</button>
+        <button type="button" class="btn btn-primary" id="btn-save-firebase-config" style="flex: 1;">บันทึก &amp; เชื่อมต่อ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Safety Confirmation Modal -->
+  <div class="modal-backdrop" id="confirm-action-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="border-color: var(--danger); max-width: 380px;">
+      <div style="font-size: 38px; margin-bottom: 4px;">⚠️🛡️</div>
+      <h3 id="confirm-modal-title" style="margin: 0 0 6px; font-size: 17px; font-weight: 800; color: #fff;">ยืนยันการทำรายการ</h3>
+      <p id="confirm-modal-desc" style="font-size: 13px; color: var(--muted); margin: 0 0 16px;">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn btn-secondary" id="btn-confirm-modal-cancel" style="flex: 1;">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-modal-ok" style="flex: 1; background: var(--danger); color: #fff;">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="top-toolbar">
+    <div class="toolbar-inner">
+      <div class="logo-badge">
+        <div class="logo-icon">🎉</div>
+      </div>
+
+      <div class="toolbar-center">
+        <span id="tb-identity-pill" class="toolbar-static-pill">🙋 <strong id="tb-identity-label" style="color: #fde68a;">ยังไม่ลงชื่อ</strong></span>
+        <span id="tb-joined-pill" class="toolbar-static-pill" style="background: rgba(16, 185, 129, 0.15); border-color: var(--success); color: #a7f3d0;">
+          👥 <strong id="tb-joined-count">0</strong><span class="tb-label-text"> คน</span>
+        </span>
+        <button id="tb-refresh-sync-btn" class="toolbar-btn" type="button" title="แตะเพื่อดึงข้อมูลสดล่าสุด">🔄<span class="tb-label-text"> รีเฟรช</span></button>
+        <button id="tb-theme-toggle-btn" class="toolbar-btn orange-status" type="button" title="สลับโหมดสว่าง / โหมดมืด">🌙<span class="tb-label-text"> มืด</span></button>
+        <button id="tb-fullscreen-btn" class="toolbar-btn" type="button" title="สลับโหมดเต็มจอ">⛶<span class="tb-label-text"> เต็มจอ</span></button>
+        <button id="tb-enter-admin-top-btn" class="toolbar-btn orange-status" type="button">👑 Host</button>
+        <button id="tb-line-export-btn" class="toolbar-btn green-status admin-only-control" type="button" style="display: none;">📋 สรุปส่ง LINE</button>
+        <button id="tb-preview-celebrate-btn" class="toolbar-btn admin-only-control" type="button" style="display: none;" title="พรีวิวหน้าจอป้ายฉลองปีใหม่เมื่อเวลานับถอยหลังสิ้นสุดลง">👁️ พรีวิวจบ Countdown</button>
+        <button id="tb-firebase-btn" class="toolbar-btn admin-only-control" type="button" style="display: none;">☁️ Firebase</button>
+        <button id="tb-change-pw-btn" class="toolbar-btn admin-only-control" type="button" style="display: none;">🔑 รหัส</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Countdown -->
+    <section class="hero-countdown" id="hero-countdown-section">
+      <div class="interactive-fireworks-container" id="fireworks-tap-zone" title="แตะหน้าจอจุดพลุได้ทุกเมื่อ!"></div>
+      <div style="position: relative; z-index: 10; pointer-events: none; width: 100%;">
+        <div class="announcement-banner" id="banner-announcement">✨ 🎆 นับถอยหลังงานปีใหม่ I Love My (Dream) Job! 🎆 ✨</div>
+        <h2 class="countdown-title-label" id="countdown-title-label">นับถอยหลัง</h2>
+        <h1 class="grand-countdown-title" id="grand-countdown-title">"ฉลองปีใหม่ <span>I Love My (Dream) Job</span>"</h1>
+        <div id="hero-preview-mode-tag" style="display: none; margin-top: 10px; font-size: 11px; color: #fde68a; opacity: 0.85;">👁️ โหมดพรีวิวหน้าจอเมื่อนับถอยหลังสิ้นสุด (กดปุ่มด้านบนอีกครั้งเพื่อกลับสู่นับถอยหลังปกติ)</div>
+        <p class="grand-countdown-subtitle" id="grand-countdown-subtitle">วันที่ <strong>18 ธันวาคม 2569 (18/12/69) เวลา 18.00 น.</strong> — แตะป้ายนี้จุดพลุได้ทุกเมื่อ!</p>
+        <div class="countdown-timer-group" id="countdown-timer-group">
+          <div class="timer-circle-card"><span class="value" id="timer-days">00</span><span class="label">วัน</span></div>
+          <div class="timer-circle-card"><span class="value" id="timer-hours">00</span><span class="label">ชม.</span></div>
+          <div class="timer-circle-card"><span class="value" id="timer-mins">00</span><span class="label">นาที</span></div>
+          <div class="timer-circle-card"><span class="value" id="timer-secs">00</span><span class="label">วินาที</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Front Gatekeeper Screen -->
+    <div id="gatekeeper-screen">
+      <div id="inapp-browser-warning" style="display: none; max-width: 560px; margin: 0 auto 12px; background: rgba(245, 158, 11, 0.16); border: 1px solid var(--brand); border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.45;">
+        <strong style="color: var(--brand);">⚠️ แนะนำให้เปิดผ่าน Safari หรือ Chrome โดยตรง</strong><br>
+        หากเปิดลิงก์จากในแอปแชท (เช่น LINE / Facebook / Instagram) เครื่องอาจล้างชื่อตอนพับจอได้ — แตะเมนู <strong>...</strong> มุมขวาบน/ล่าง แล้วเลือก <strong>เปิดในเบราว์เซอร์ภายนอก</strong> เพื่อไม่ให้ชื่อหลุด
+      </div>
+      <div class="gatekeeper-grid">
+        <div class="gatekeeper-panel">
+          <div>
+            <span class="slot-prize-badge">สำหรับผู้เข้าร่วมงาน (1 เครื่อง ต่อ 1 ชื่อ)</span>
+            <h2 style="font-size: 19px; font-weight: 800; color: #fff; margin: 6px 0 8px;">🙋 ลงชื่อเข้างานปาร์ตี้ปีใหม่</h2>
+            <p style="font-size: 12px; color: var(--muted); margin: 0 0 14px;">
+              จำชื่อไว้ตลอดไป <strong>จนกว่าจะกดออกเอง หรือ Host กดลบออก</strong> สามารถล็อกหน้าจอหรือสลับแอปไปถ่ายรูปได้โดยชื่อไม่หลุด หากได้รับรางวัลหรือถึงคิวแลกของขวัญ ป๊อปอัพจะเด้งแจ้งเตือนทันทีเมื่อเปิดจอกลับมา
+            </p>
+            <div id="gatekeeper-checkin-form">
+              <label class="field-label" for="gatekeeper-guest-name-input">ชื่อ หรือฉายาของคุณ</label>
+              <input type="text" id="gatekeeper-guest-name-input" class="input" maxlength="40" placeholder="กรอกชื่อ หรือฉายาของคุณ...">
+              <p id="gatekeeper-error-text" class="error-msg">กรุณาระบุชื่อ หรือฉายาของคุณ</p>
+              <button id="btn-gatekeeper-submit" type="button" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                🎟️ ลงชื่อเข้างานด้วยมือถือเครื่องนี้ ➔
+              </button>
+              <div id="gatekeeper-recover-box" style="display: none; margin-top: 10px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 10px; text-align: center;">
+                <div style="font-size: 12px; margin-bottom: 8px;">พบชื่อ <strong id="recover-guest-name" style="color: var(--brand);">-</strong> ค้างอยู่ในห้อง หากเป็นของคุณกดกู้คืนได้เลย</div>
+                <button id="btn-recover-existing-guest" type="button" class="btn btn-secondary" style="width: 100%; min-height: 38px; font-size: 13px;">♻️ กู้คืน &amp; ใช้ชื่อเดิมนี้ต่อทันที</button>
+              </div>
+            </div>
+            <div id="gatekeeper-already-registered-box" style="display: none; background: rgba(16, 185, 129, 0.12); border: 1px solid var(--success); border-radius: 12px; padding: 14px; text-align: center;">
+              <div style="font-size: 13px; color: #a7f3d0; font-weight: 600; margin-bottom: 10px;">
+                ✅ เครื่องนี้ลงทะเบียนแล้วในชื่อ: <strong id="already-reg-name" style="color: #fde68a; font-size: 15px;">-</strong>
+              </div>
+              <button type="button" id="btn-return-to-my-lobby" class="btn btn-primary" style="width: 100%;">📱 กลับเข้าสู่หน้าจอมือถือของฉัน ➔</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Party Lobby -->
+    <div id="party-lobby-screen" style="display: none;">
+      <div class="single-player-banner">
+        <div><span id="role-banner-icon">📱</span> <span id="role-banner-text">-</span></div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" id="btn-view-my-prizes" style="min-height: 32px; padding: 4px 10px; font-size: 11px; display: none;">🏆 ดูรางวัลของฉัน</button>
+          <button type="button" class="btn btn-ghost-danger" id="btn-leave-party" style="min-height: 32px; padding: 4px 10px; font-size: 11px; display: none;">🚪 ออกจากงาน</button>
+        </div>
+      </div>
+
+      <!-- 3 Main Tabs -->
+      <div class="action-grid" role="tablist">
+        <div class="action-card active" id="card-checkin" onclick="switchMainModule('checkin')">
+          <div class="action-icon-wrap" style="color: #38bdf8;">🙋</div>
+          <div class="action-info">
+            <span class="action-badge">ผู้ร่วมงาน</span>
+            <h3 class="action-title">รายชื่อ (<span class="guest-counter-val">0</span>)</h3>
+          </div>
+        </div>
+        <div class="action-card" id="card-luckydraw" onclick="switchMainModule('luckydraw')">
+          <div class="action-icon-wrap" style="color: #f59e0b;">🎡</div>
+          <div class="action-info">
+            <span class="action-badge">Lucky Draw</span>
+            <h3 class="action-title"><span class="action-title-short">วงล้อรางวัล</span><span class="action-title-full">วงล้อสุ่มของรางวัล</span></h3>
+          </div>
+        </div>
+        <div class="action-card" id="card-giftdraw" onclick="switchMainModule('giftdraw')">
+          <div class="action-icon-wrap" style="color: #fb7185;">🎁</div>
+          <div class="action-info">
+            <span class="action-badge">ส่งต่อคิวออโต้</span>
+            <h3 class="action-title"><span class="action-title-short">แลกของขวัญ</span><span class="action-title-full">แลกของขวัญ</span></h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-split-layout">
+        <div>
+          <!-- View 1: Attendee List -->
+          <div class="panel-card view-section" id="view-section-main">
+            <div class="panel-title-bar">
+              <h2 class="panel-title">🙋 รายชื่อผู้เข้าร่วมงาน (<span class="guest-counter-val">0</span> คน)</h2>
+              <span class="meta-caption">🟢 จำชื่อถาวร (จนกว่าจะออก/ถูกลบ) • 💤 ล็อกจอชื่อไม่หลุด</span>
+            </div>
+            <div class="guest-list-grid" id="main-guests-display-grid"></div>
+          </div>
+
+          <!-- View 2: Lucky Draw Wheel -->
+          <div class="panel-card view-section" style="display: none;" id="view-section-luckydraw">
+            <div class="panel-title-bar">
+              <h2 class="panel-title">🎡 วงล้อหมุนสุ่มจับรางวัล</h2>
+              <span class="meta-caption" id="wheel-pool-counter-badge">ในวงล้อ: 0 คน</span>
+            </div>
+
+            <div class="admin-only-control" style="background: #0b1222; border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 14px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+                <strong style="font-size: 12px; color: var(--brand);">👑 ตั้งค่ารายการของรางวัล (Host):</strong>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-secondary" id="btn-restore-wheel-names" style="min-height: 30px; padding: 4px 8px; font-size: 11px;">🔄 คืนรายชื่อเข้าวงล้อ</button>
+                  <button type="button" class="btn btn-ghost-danger" id="btn-clear-all-prizes" style="min-height: 30px; padding: 4px 8px; font-size: 11px;">🗑️ ล้างรางวัล</button>
+                </div>
+              </div>
+              <div class="input-row-group" style="margin-bottom: 8px;">
+                <input type="text" id="draw-prize-input-field" class="input" placeholder="พิมพ์ชื่อของรางวัล...">
+                <button type="button" class="btn btn-primary" id="btn-add-custom-prize">+ เพิ่มรางวัล</button>
+              </div>
+              <label class="field-label" for="draw-prize-select">เลือกของรางวัลสำหรับรอบหมุนนี้:</label>
+              <select id="draw-prize-select" class="select">
+                <option value="">-- ไม่ระบุชื่อของรางวัล (สุ่มรายชื่อทั่วไป) --</option>
+              </select>
+              <div class="prize-tags-list" id="prize-tags-container"></div>
+              <div id="prizes-exhausted-banner" style="display: none; margin-top: 10px; background: rgba(245, 158, 11, 0.14); border: 1px solid var(--brand); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #fde68a; font-weight: 600;">
+                🎉 ของรางวัลที่ตั้งไว้ถูกแจกครบทุกชิ้นแล้ว! (สามารถพิมพ์เพิ่มรางวัลใหม่ด้านบน หรือหมุนสุ่มรายชื่อทั่วไปต่อได้)
+              </div>
+
+              <div class="wheel-exclude-box">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
+                  <span style="font-size: 11px; font-weight: 700; color: #fde68a;">🙈 ยกเว้นรายชื่อจากวงล้อ (เช่น หัวหน้างาน/ผู้แจกรางวัล — ไม่ตัดสิทธิ์แลกของขวัญกันเอง):</span>
+                  <span style="font-size: 10px; color: var(--muted);">แตะชื่อเพื่อ ซ่อน/แสดง ในวงล้อ</span>
+                </div>
+                <div class="wheel-exclude-list" id="wheel-exclusion-chips-container"></div>
+              </div>
+            </div>
+
+            <div class="wheel-container-wrap">
+              <div class="wheel-arrow"></div>
+              <canvas id="lucky-wheel-canvas" width="360" height="360"></canvas>
+            </div>
+
+            <div class="slot-stage-inner" id="stage-slot-wrapper">
+              <div class="slot-prize-badge" id="active-draw-prize-label">🎁 รางวัล: สุ่มผู้โชคดีทั่วไป</div>
+              <h2 class="stage-slot-title" id="stage-slot-text" style="color: var(--brand);">รอผู้จัดงาน (Host) กดหมุนวงล้อ</h2>
+              <p id="stage-slot-hint" style="font-size: 12px; color: var(--muted); margin: 4px 0 0;">เมื่อหมุนได้ผู้ชนะ ป๊อปอัพจะเด้งแจ้งเตือนบนหน้าจอมือถือของผู้โชคดีทันที!</p>
+            </div>
+
+            <div class="admin-only-control" style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 14px;">
+              <button id="main-stage-draw-btn" class="btn btn-draw" type="button">🎡 กดหมุนวงล้อสุ่มรางวัล! (Host)</button>
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-remove-after-win" checked>
+                ตัดชื่อผู้ชนะออกจากวงล้อรอบถัดไป
+              </label>
+            </div>
+          </div>
+
+          <!-- View 3: Circular Single-Loop Gift Exchange -->
+          <div class="panel-card view-section" style="display: none;" id="view-section-giftdraw">
+            <div class="panel-title-bar">
+              <h2 class="panel-title">🎁 จับสลากแลกของขวัญ</h2>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span class="meta-caption">🔄 วงกลมเดี่ยว • ส่งต่อคิวออโต้</span>
+                <button type="button" class="btn btn-ghost-danger admin-only-control" id="btn-clear-gift-history" style="min-height: 28px; padding: 3px 9px; font-size: 11px;">🗑️ ล้างประวัติของขวัญ</button>
+              </div>
+            </div>
+
+            <p style="font-size: 12px; color: var(--muted); margin: 0 0 12px;">
+              ถึงคิวใครจะมีป๊อปอัพเตือนบนมือถือ กดสุ่มปุ๊บรู้ผลทันทีและส่งต่อคิวให้คนถัดไปอัตโนมัติ
+            </p>
+
+            <div id="gift-loop-setup-view">
+              <div class="admin-only-control" id="gift-exclusion-panel" style="background: #0b1222; border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 12px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
+                  <span style="font-size: 11px; font-weight: 700; color: #fde68a;">🚫 ยกเว้นผู้ไม่แลกของขวัญ (ไม่กระทบรายชื่อห้องและวงล้อ):</span>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-secondary" id="btn-gift-include-all" style="min-height: 26px; padding: 2px 8px; font-size: 10px;">✅ รวมทุกคนกลับเข้าวงจร</button>
+                    <button type="button" class="btn btn-ghost-danger" id="btn-gift-exclude-all" style="min-height: 26px; padding: 2px 8px; font-size: 10px;">🚫 ตัดทุกคนออก</button>
+                  </div>
+                </div>
+                <div class="wheel-exclude-list" id="gift-exclusion-chips-container"></div>
+              </div>
+              <div class="gift-reveal-box admin-only-control" id="btn-start-circular-game">
+                <div style="font-size: 44px;">🔄</div>
+                <h3 style="margin: 8px 0 4px; font-size: 16px; font-weight: 700;">👑 กดเริ่มวงจรแลกของขวัญ</h3>
+                <p id="gift-loop-setup-hint" style="font-size: 12px; color: var(--muted); margin: 0;">ร่วมแลก <strong id="gift-eligible-count">0</strong> / <span class="guest-counter-val">0</span> คน • ขั้นต่ำ 2 คน</p>
+              </div>
+              <div class="empty-state participant-only-control">
+                <div style="font-size: 36px; margin-bottom: 6px;">⏳🎁</div>
+                <strong style="color: #fff;">รอผู้จัดงาน (Host) กดเริ่มวงจรแลกของขวัญ</strong>
+                <p style="margin: 4px 0 0; font-size: 12px;">เมื่อถึงคิวของคุณ จะมีป๊อปอัพแจ้งเตือนและเปิดปุ่มให้กดบนมือถือทันที</p>
+              </div>
+            </div>
+
+            <div id="gift-loop-active-view" style="display: none; background: #090e1a; border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center;">
+              <div id="loop-last-action-box" style="display: none; background: rgba(16, 185, 129, 0.14); border: 1px solid var(--success); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px;">
+                <span style="font-size: 11px; color: #a7f3d0; font-weight: 700;">🎉 ผลการสุ่มคิวล่าสุด:</span>
+                <div style="font-size: 15px; font-weight: 700; color: #fff; margin-top: 2px;" id="loop-result-text">-</div>
+              </div>
+
+              <div id="loop-inprogress-controls">
+                <span class="slot-prize-badge">🎮 คิวการกดสุ่มปัจจุบัน</span>
+                <div style="margin: 8px 0;">
+                  <span style="font-size: 12px; color: var(--muted); display: block;">ถึงคิวมือถือของ:</span>
+                  <h2 style="font-size: 24px; font-weight: 800; color: #fde68a; margin: 2px 0;" id="loop-current-player-name">-</h2>
+                  <p style="font-size: 11px; color: var(--muted); margin: 0;" id="loop-step-info">-</p>
+                </div>
+
+                <div id="loop-queue-lock-banner" style="border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; padding: 10px; font-size: 12px; margin: 10px auto; max-width: 440px;">-</div>
+
+                <div style="margin: 14px 0;">
+                  <button class="btn btn-draw" id="btn-loop-draw-gift" type="button">🎁 กดสุ่มของขวัญ</button>
+                </div>
+
+                <div id="loop-admin-emergency-box" class="admin-only-control" style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);">
+                  <button type="button" class="btn btn-secondary" id="btn-admin-emergency-loop" style="border-color: var(--brand); color: #fde68a; font-size: 12px; min-height: 36px;">
+                    ⏭️ Host กดสุ่มแทนคิวที่ค้าง (กรณีฉุกเฉิน)
+                  </button>
+                </div>
+              </div>
+
+              <div id="loop-completion-display" style="display: none; padding: 8px 0;">
+                <div style="font-size: 42px;">👑💝</div>
+                <h3 style="color: var(--brand); font-size: 19px; margin: 6px 0;">แลกของขวัญครบวงกลมสมบูรณ์แล้ว!</h3>
+                <div id="gift-loop-complete-summary" style="text-align: left; background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin: 10px auto; max-width: 420px; max-height: 240px; overflow-y: auto; font-size: 13px; line-height: 1.6;"></div>
+                <p id="gift-loop-copy-feedback" style="display: none; color: var(--success); font-size: 12px; font-weight: 600; margin: 6px 0;">✅ คัดลอกผลแลกของขวัญเรียบร้อย!</p>
+                <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px;">
+                  <button class="btn btn-primary" id="btn-loop-copy-result" type="button" style="min-height: 38px; padding: 6px 14px; font-size: 12px;">📋 คัดลอกผลแลกของขวัญ</button>
+                  <button class="btn btn-secondary admin-only-control" id="btn-loop-restart" type="button" style="min-height: 38px; padding: 6px 14px; font-size: 12px;">🔄 เริ่มวงจรแลกของขวัญรอบใหม่</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Winners History -->
+        <div class="panel-card">
+          <div class="section-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 700;">🏆 ประวัติผู้โชคดี (<span id="stats-winners-count">0</span>)</h3>
+            <div style="display: flex; gap: 6px;">
+              <button id="btn-open-line-summary-card" class="btn btn-secondary admin-only-control" type="button" style="display: none; min-height: 30px; padding: 4px 10px; font-size: 11px; border-color: var(--success); color: #a7f3d0;">📋 คัดลอกสรุปส่ง LINE</button>
+              <button id="clear-winners-btn" class="btn btn-ghost-danger admin-only-control" type="button" style="display: none; min-height: 30px; padding: 4px 8px;">ล้างประวัติ</button>
+            </div>
+          </div>
+          <div id="winners-empty-state" class="empty-state">ยังไม่มีประวัติผู้ได้รับรางวัลในขณะนี้</div>
+          <ul id="winners-history-list" class="item-list" style="display: none;"></ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      /* === PART 1: STATE & PERSISTENT IDENTITY === */
+      const targetDateTime = new Date("2026-12-18T18:00:00").getTime();
+      const COOKIE_GUEST_KEY = 'party_guest_id_v6';
+      const DEVICE_24H_KEY = 'happynewyear_device_guest_24h_v6';
+      const SESSION_GUEST_KEY = 'happynewyear_my_device_guest_id_v6';
+      const SEEN_ALERTS_KEY = 'happynewyear_seen_prize_alerts_v6';
+      const SEEN_QUEUE_KEY = 'happynewyear_seen_queue_turns_v6';
+      const ADMIN_PW_STORAGE_KEY = 'happynewyear_admin_pw_v4';
+      const SYNC_STORAGE_KEY = 'happynewyear_party_live_state_v6';
+      const FB_CONFIG_KEY = 'happynewyear_firebase_cfg_v4';
+
+      function setGuestCookie(id) {
+        try {
+          document.cookie = id
+            ? `${COOKIE_GUEST_KEY}=${encodeURIComponent(id)}; max-age=315360000; path=/; SameSite=Lax`
+            : `${COOKIE_GUEST_KEY}=; max-age=0; path=/; SameSite=Lax`;
+        } catch (e) {}
+      }
+      function getGuestCookie() {
+        try {
+          const m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE_GUEST_KEY + '=([^;]*)'));
+          return m ? decodeURIComponent(m[1]) : null;
+        } catch (e) { return null; }
+      }
+      function getDevice24hGuest() {
+        try {
+          const raw = localStorage.getItem(DEVICE_24H_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.id) return parsed.id;
+          localStorage.removeItem(DEVICE_24H_KEY);
+        } catch (e) {}
+        return null;
+      }
+
+      const DEFAULT_ADMIN_PASSWORD = '2569';
+      let savedAdminPassword = DEFAULT_ADMIN_PASSWORD;
+      try {
+        const spw = localStorage.getItem(ADMIN_PW_STORAGE_KEY);
+        if (spw && spw.trim()) {
+          if (spw.trim().startsWith('{')) {
+            const parsedPw = JSON.parse(spw);
+            if (parsedPw.super) savedAdminPassword = String(parsedPw.super).trim();
+          } else {
+            savedAdminPassword = spw.trim();
+          }
+        }
+      } catch (e) {}
+
+      let mySessionGuestId = null;
+      try { mySessionGuestId = sessionStorage.getItem(SESSION_GUEST_KEY) || null; } catch (e) {}
+      if (!mySessionGuestId) mySessionGuestId = getGuestCookie() || getDevice24hGuest();
+
+      function setMySessionGuest(id) {
+        mySessionGuestId = id;
+        setGuestCookie(id);
+        try {
+          if (id) {
+            sessionStorage.setItem(SESSION_GUEST_KEY, id);
+            localStorage.setItem(DEVICE_24H_KEY, JSON.stringify({ id, savedAt: Date.now() }));
+          } else {
+            sessionStorage.removeItem(SESSION_GUEST_KEY);
+            localStorage.removeItem(DEVICE_24H_KEY);
+          }
+        } catch (e) {}
+      }
+
+      function getSeenSet(storageKey) {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          const arr = raw ? JSON.parse(raw) : [];
+          return new Set(Array.isArray(arr) ? arr : []);
+        } catch (e) { return new Set(); }
+      }
+      function addSeenIds(storageKey, ids) {
+        if (!ids || !ids.length) return;
+        const set = getSeenSet(storageKey);
+        ids.forEach(id => set.add(id));
+        try { localStorage.setItem(storageKey, JSON.stringify(Array.from(set))); } catch (e) {}
+      }
+
+      const state = {
+        targetTime: targetDateTime,
+        adminPassword: savedAdminPassword,
+        activeModule: 'checkin',
+        guests: [],
+        prizes: [],
+        hadConfiguredPrizes: false,
+        selectedPrize: '',
+        luckyDrawExclusions: [],
+        wheelManualExclusions: [],
+        giftExchangeExclusions: [],
+        wheelStage: {
+          spinId: '',
+          status: 'idle',
+          finalAngle: 0,
+          winnerId: '',
+          winnerName: '',
+          prizeName: ''
+        },
+        winners: [],
+        prizeAlerts: [],
+        winnersClearedAt: 0,
+        giftClearedAt: 0,
+        circularLoopId: '',
+        circularLoopPath: [],
+        circularCurrentIdx: 0,
+        circularDrawnList: [],
+        circularHasStarted: false,
+        circularClaimedSteps: {},
+        adminLevel: 'none',
+        deviceRole: 'guest_unselected'
+      };
+
+      let pendingModalAlertIds = [];
+      let lastAdminPopupId = null;
+      let lastAnimatedSpinId = '';
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      const STATUS_TONE_CLASSES = ['status-pill-waiting', 'status-pill-active', 'status-pill-done', 'status-pill-closed', 'status-pill-info'];
+      function setStatusTone(el, toneClass) {
+        if (!el) return;
+        el.style.color = '';
+        STATUS_TONE_CLASSES.forEach(cls => el.classList.remove(cls));
+        if (toneClass) el.classList.add(toneClass);
+      }
+
+      function isCircularLoopCompleted() {
+        return Boolean(
+          state.circularHasStarted &&
+          state.circularDrawnList.length >= 2 &&
+          state.circularCurrentIdx >= state.circularLoopPath.length
+        );
+      }
+
+      function isAnyAdmin() {
+        return state.deviceRole === 'all' && state.adminLevel !== 'none';
+      }
+
+      function purgeGuestDataById(guestId, pushRemote) {
+        if (!guestId) return false;
+        const existed = state.guests.some(g => g.id === guestId);
+        state.guests = state.guests.filter(g => g.id !== guestId);
+        state.luckyDrawExclusions = state.luckyDrawExclusions.filter(id => id !== guestId);
+        state.wheelManualExclusions = state.wheelManualExclusions.filter(id => id !== guestId);
+        state.giftExchangeExclusions = state.giftExchangeExclusions.filter(id => id !== guestId);
+
+        if (state.circularClaimedSteps && typeof state.circularClaimedSteps === 'object') {
+          Object.keys(state.circularClaimedSteps).forEach(k => {
+            const st = state.circularClaimedSteps[k];
+            if (st && (st.giverId === guestId || st.receiverId === guestId)) {
+              delete state.circularClaimedSteps[k];
+            }
+          });
+        }
+
+        let loopWasReset = false;
+        if (state.circularHasStarted && !isCircularLoopCompleted() && state.circularLoopPath.some(p => p.id === guestId)) {
+          resetCircularLoop(Boolean(pushRemote));
+          loopWasReset = true;
+        }
+
+        if (pushRemote) {
+          fbWriteSubpath(`guests/${encodeURIComponent(guestId)}`, null, 'DELETE');
+          if (loopWasReset || isAnyAdmin()) fbPushCoreState('guest_purged');
+        }
+        return existed;
+      }
+
+      /* === PART 2: COUNTDOWN & FIREWORKS === */
+      let countdownCelebratedOnce = false;
+      let superHostCountdownPreview = false;
+
+      function tickCountdown() {
+        const diff = state.targetTime - Date.now();
+        const isPreview = Boolean(superHostCountdownPreview && isAnyAdmin());
+        const isFinished = diff <= 0 || isPreview;
+        const heroEl = document.getElementById('hero-countdown-section');
+        const bannerEl = document.getElementById('banner-announcement');
+        const labelEl = document.getElementById('countdown-title-label');
+        const subEl = document.getElementById('grand-countdown-subtitle');
+        const groupEl = document.getElementById('countdown-timer-group');
+        const previewTagEl = document.getElementById('hero-preview-mode-tag');
+
+        if (isFinished) {
+          if (heroEl && !heroEl.classList.contains('is-celebrating')) heroEl.classList.add('is-celebrating');
+          if (bannerEl) bannerEl.style.display = 'none';
+          if (labelEl) labelEl.style.display = 'none';
+          if (subEl) subEl.style.display = 'none';
+          if (groupEl) groupEl.style.display = 'none';
+          if (previewTagEl) previewTagEl.style.display = (isPreview && diff > 0) ? 'block' : 'none';
+          if (diff <= 0 && !countdownCelebratedOnce) {
+            countdownCelebratedOnce = true;
+            triggerGrandConfetti();
+          }
+          return;
+        }
+
+        if (heroEl && heroEl.classList.contains('is-celebrating')) heroEl.classList.remove('is-celebrating');
+        if (bannerEl) bannerEl.style.display = '';
+        if (labelEl) labelEl.style.display = '';
+        if (subEl) subEl.style.display = '';
+        if (groupEl) groupEl.style.display = '';
+        if (previewTagEl) previewTagEl.style.display = 'none';
+        document.getElementById('timer-days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+        document.getElementById('timer-hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+        document.getElementById('timer-mins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+        document.getElementById('timer-secs').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      }
+      setInterval(tickCountdown, 1000);
+      tickCountdown();
+
+      const overlayCanvas = document.getElementById('celebration-overlay-canvas');
+      const oCtx = overlayCanvas.getContext('2d');
+      let overlayParticles = [];
+      let canvasAnimId = null;
+
+      function resizeOverlayCanvas() {
+        overlayCanvas.width = window.innerWidth;
+        overlayCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeOverlayCanvas);
+      resizeOverlayCanvas();
+
+      function spawnCustomFirework(x, y) {
+        const colors = ['#f59e0b', '#ec4899', '#38bdf8', '#a855f7', '#10b981', '#fb7185'];
+        for (let i = 0; i < 28; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = Math.random() * 5 + 2.5;
+          overlayParticles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, size: Math.random() * 4 + 2.5, color: colors[i % colors.length], alpha: 1, decay: 0.018 });
+        }
+        if (!canvasAnimId) animateOverlayParticles();
+      }
+      function triggerGrandConfetti() {
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => spawnCustomFirework(overlayCanvas.width * (0.2 + Math.random() * 0.6), overlayCanvas.height * 0.35), i * 200);
+        }
+      }
+      function triggerHapticVibration(pattern) {
+        try {
+          if ('vibrate' in navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pattern || 50);
+        } catch (e) {}
+      }
+      function animateOverlayParticles() {
+        oCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        overlayParticles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.alpha -= p.decay;
+          oCtx.globalAlpha = Math.max(0, p.alpha);
+          oCtx.fillStyle = p.color;
+          oCtx.beginPath(); oCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); oCtx.fill();
+        });
+        oCtx.globalAlpha = 1;
+        overlayParticles = overlayParticles.filter(p => p.alpha > 0);
+        canvasAnimId = overlayParticles.length > 0 ? requestAnimationFrame(animateOverlayParticles) : null;
+      }
+      document.getElementById('fireworks-tap-zone').addEventListener('click', (e) => spawnCustomFirework(e.clientX, e.clientY));
+
+      /* === PART 3: POPUPS & LINE SUMMARY EXPORT === */
+      const winnerPopupModal = document.getElementById('winner-popup-modal');
+      const queueTurnModal = document.getElementById('queue-turn-modal');
+
+      function triggerWinnerNotification(targetIdsOrSingle, guestName, prizeName, sourceLabel) {
+        const ids = Array.isArray(targetIdsOrSingle)
+          ? targetIdsOrSingle.filter(Boolean)
+          : (targetIdsOrSingle ? [targetIdsOrSingle] : []);
+        const alertObj = {
+          id: 'pa_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          targetGuestIds: ids,
+          guestName,
+          prizeName,
+          source: sourceLabel,
+          timestamp: new Date().toLocaleTimeString('th-TH')
+        };
+        state.prizeAlerts.push(alertObj);
+        checkPendingWinnerPopups(alertObj);
+      }
+
+      function showWinnerModalWithItems(items, isForParticipant, guestDisplayName) {
+        if (!items || !items.length) return;
+        const latest = items[items.length - 1];
+        document.getElementById('winner-popup-tag').textContent = items.length > 1
+          ? `🎉 คุณได้รับรวม ${items.length} รางวัล!`
+          : `🎉 ${latest.source}`;
+        document.getElementById('winner-popup-title').textContent = isForParticipant
+          ? `ยินดีด้วย! คุณ ${guestDisplayName} ได้รับรางวัล!`
+          : `ผู้โชคดี: ${latest.guestName}!`;
+
+        if (items.length === 1) {
+          document.getElementById('winner-popup-desc').innerHTML =
+            `ได้รับรางวัล: <strong style="color: var(--brand); font-size: 18px;">${escapeHtml(latest.prizeName)}</strong><br><span style="font-size: 12px; color: var(--muted);">เวลา ${escapeHtml(latest.timestamp || '')}</span>`;
+        } else {
+          document.getElementById('winner-popup-desc').innerHTML = items.map((it, idx) =>
+            `<div style="margin: 4px 0;">${idx + 1}. <strong style="color: var(--brand);">${escapeHtml(it.prizeName)}</strong> <span style="font-size:11px;color:var(--muted);">(${escapeHtml(it.source)})</span></div>`
+          ).join('');
+        }
+        winnerPopupModal.classList.add('open');
+        triggerGrandConfetti();
+        triggerHapticVibration([180, 80, 220, 80, 320]);
+      }
+
+      function getActivePrizeAlerts() {
+        const clearedAt = Number(state.winnersClearedAt) || 0;
+        const giftClearedAt = Number(state.giftClearedAt) || 0;
+        const list = Array.isArray(state.prizeAlerts) ? state.prizeAlerts : [];
+        if (!clearedAt && !giftClearedAt) return list;
+        return list.filter(a => {
+          if (!a) return false;
+          const m = String(a.id || '').match(/^pa_(\d+)_/);
+          const ts = m ? Number(m[1]) : 0;
+          const isGift = String(a.source || '').includes('แลกของขวัญ');
+          if (isGift && giftClearedAt && ts && ts <= giftClearedAt) return false;
+          if (!isGift && clearedAt && ts && ts <= clearedAt) return false;
+          return true;
+        });
+      }
+
+      function checkPendingWinnerPopups(liveAdminAlert) {
+        if (state.deviceRole === 'all') {
+          if (liveAdminAlert && liveAdminAlert.id !== lastAdminPopupId) {
+            lastAdminPopupId = liveAdminAlert.id;
+            showWinnerModalWithItems([liveAdminAlert], false, liveAdminAlert.guestName);
+          }
+          return;
+        }
+        if (!state.deviceRole || state.deviceRole === 'guest_unselected') return;
+
+        const seenSet = getSeenSet(SEEN_ALERTS_KEY);
+        const activeAlerts = getActivePrizeAlerts();
+        if (activeAlerts.length === 0 && winnerPopupModal.classList.contains('open')) {
+          pendingModalAlertIds = [];
+          winnerPopupModal.classList.remove('open');
+        }
+        const unseenMine = activeAlerts.filter(a =>
+          a && Array.isArray(a.targetGuestIds) && a.targetGuestIds.includes(state.deviceRole) && !seenSet.has(a.id)
+        );
+        if (unseenMine.length > 0) {
+          pendingModalAlertIds = unseenMine.map(a => a.id);
+          const me = state.guests.find(g => g.id === state.deviceRole);
+          showWinnerModalWithItems(unseenMine, true, me ? me.name : unseenMine[0].guestName);
+        }
+      }
+
+      let activeQueueTurnKey = '';
+      function checkMyGiftQueueTurnPopup() {
+        if (!state.circularHasStarted || isCircularLoopCompleted()) {
+          queueTurnModal.classList.remove('open');
+          return;
+        }
+        if (!state.deviceRole || state.deviceRole === 'all' || state.deviceRole === 'guest_unselected') return;
+        const currentGiver = state.circularLoopPath[state.circularCurrentIdx];
+        if (!currentGiver || currentGiver.id !== state.deviceRole) {
+          queueTurnModal.classList.remove('open');
+          return;
+        }
+        const turnKey = `${state.circularLoopId || 'loop'}_${state.circularCurrentIdx}_${currentGiver.id}`;
+        const seenTurns = getSeenSet(SEEN_QUEUE_KEY);
+        if (!seenTurns.has(turnKey)) {
+          activeQueueTurnKey = turnKey;
+          document.getElementById('queue-turn-modal-title').textContent = `ถึงคิวคุณ ${currentGiver.name} กดสุ่มของขวัญแล้ว!`;
+          const prevDraw = state.circularDrawnList.length > 0 ? state.circularDrawnList[state.circularDrawnList.length - 1] : null;
+          document.getElementById('queue-turn-modal-desc').innerHTML = prevDraw
+            ? `เมื่อสักครู่ <strong>${escapeHtml(prevDraw.giver)}</strong> จับได้ของขวัญของคุณ ตอนนี้ปุ่มกดสุ่มบนมือถือของคุณปลดล็อกแล้ว!`
+            : `คุณได้เป็นคนเปิดวงคนแรก! กดปุ่มด้านล่างเพื่อไปกดสุ่มรับของขวัญได้เลย!`;
+          queueTurnModal.classList.add('open');
+          triggerGrandConfetti();
+          triggerHapticVibration([220, 90, 220, 90, 360]);
+        }
+      }
+
+      document.getElementById('btn-go-to-my-queue-turn').addEventListener('click', () => {
+        if (activeQueueTurnKey) {
+          addSeenIds(SEEN_QUEUE_KEY, [activeQueueTurnKey]);
+          activeQueueTurnKey = '';
+        }
+        queueTurnModal.classList.remove('open');
+        window.switchMainModule('giftdraw');
+      });
+
+      document.getElementById('btn-close-winner-popup').addEventListener('click', () => {
+        if (pendingModalAlertIds.length > 0) {
+          addSeenIds(SEEN_ALERTS_KEY, pendingModalAlertIds);
+          pendingModalAlertIds = [];
+        }
+        winnerPopupModal.classList.remove('open');
+        setTimeout(checkMyGiftQueueTurnPopup, 150);
+      });
+
+      document.getElementById('btn-view-my-prizes').addEventListener('click', () => {
+        if (!state.deviceRole || state.deviceRole === 'all' || state.deviceRole === 'guest_unselected') return;
+        const myAll = getActivePrizeAlerts().filter(a =>
+          a && Array.isArray(a.targetGuestIds) && a.targetGuestIds.includes(state.deviceRole)
+        );
+        if (myAll.length > 0) {
+          const me = state.guests.find(g => g.id === state.deviceRole);
+          showWinnerModalWithItems(myAll, true, me ? me.name : myAll[0].guestName);
+        }
+      });
+
+      // LINE Summary Export Modal
+      const lineSummaryModal = document.getElementById('line-summary-modal');
+      const lineSummaryTextarea = document.getElementById('line-summary-textarea');
+      const lineCopyFeedback = document.getElementById('line-copy-feedback');
+
+      function buildPartySummaryText() {
+        const lines = [];
+        lines.push('🎉 สรุปผลงานปาร์ตี้ฉลองปีใหม่ "I Love My (Dream) Job" 🎉');
+        lines.push(`👥 ผู้ลงชื่อเข้าร่วมทั้งหมด: ${state.guests.length} คน`);
+        lines.push('');
+
+        lines.push(`🏆 1. ประวัติผู้โชคดีรับรางวัล (${state.winners.length} รางวัล):`);
+        if (state.winners.length === 0) {
+          lines.push('   - ยังไม่มีรายการสุ่มรางวัล');
+        } else {
+          state.winners.forEach((w, i) => {
+            lines.push(`   ${i + 1}. ${w.name} ➔ ${w.prize} (${w.timestamp})`);
+          });
+        }
+        lines.push('');
+
+        lines.push(`🎁 2. สรุปสายพานแลกของขวัญ (${state.circularDrawnList.length} คิว):`);
+        if (state.circularDrawnList.length === 0) {
+          lines.push('   - ยังไม่มีรายการแลกของขวัญ');
+        } else {
+          state.circularDrawnList.forEach((d, i) => {
+            lines.push(`   คิวที่ ${i + 1}: ${d.giver} ได้ของขวัญของ ➔ ${d.receiver}`);
+          });
+        }
+        return lines.join('\n');
+      }
+
+      async function openLineSummaryModal() {
+        if (!isAnyAdmin()) return;
+        if (getFirebaseRootUrl()) await fetchFirebaseRoomOnce();
+        const giftClearedAt = Number(state.giftClearedAt) || 0;
+        if (giftClearedAt && Array.isArray(state.circularDrawnList) && state.circularDrawnList.length > 0) {
+          const steps = Object.values(state.circularClaimedSteps || {});
+          const latestDone = steps.reduce((m, s) => Math.max(m, Number(s?.doneAt) || 0), 0);
+          if (latestDone && latestDone <= giftClearedAt) state.circularDrawnList = [];
+        }
+        lineSummaryTextarea.value = buildPartySummaryText();
+        lineCopyFeedback.style.display = 'none';
+        lineSummaryModal.classList.add('open');
+      }
+
+      document.getElementById('tb-line-export-btn').addEventListener('click', openLineSummaryModal);
+      document.getElementById('btn-open-line-summary-card').addEventListener('click', openLineSummaryModal);
+      document.getElementById('btn-close-line-summary').addEventListener('click', () => lineSummaryModal.classList.remove('open'));
+      document.getElementById('btn-copy-line-summary').addEventListener('click', async () => {
+        const text = lineSummaryTextarea.value;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            lineSummaryTextarea.select();
+            document.execCommand('copy');
+          }
+        } catch (e) { lineSummaryTextarea.select(); }
+        lineCopyFeedback.style.display = 'block';
+      });
+
+      // Safety Confirmation Modal
+      const confirmActionModal = document.getElementById('confirm-action-modal');
+      let pendingConfirmCallback = null;
+      function askSafetyConfirm(title, desc, callback) {
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-desc').textContent = desc;
+        pendingConfirmCallback = callback;
+        confirmActionModal.classList.add('open');
+      }
+      document.getElementById('btn-confirm-modal-cancel').addEventListener('click', () => {
+        pendingConfirmCallback = null;
+        confirmActionModal.classList.remove('open');
+      });
+      document.getElementById('btn-confirm-modal-ok').addEventListener('click', () => {
+        const cb = pendingConfirmCallback;
+        pendingConfirmCallback = null;
+        confirmActionModal.classList.remove('open');
+        if (typeof cb === 'function') cb();
+      });
+
+      /* === PART 4: AUTH, REGISTRATION & REFRESH === */
+      const adminPwModal = document.getElementById('admin-pw-modal');
+      const adminPwInput = document.getElementById('admin-pw-input');
+      const adminPwError = document.getElementById('admin-pw-error');
+
+      function openAdminPasswordModal() {
+        adminPwInput.value = '';
+        adminPwError.classList.remove('visible');
+        adminPwModal.classList.add('open');
+        setTimeout(() => adminPwInput.focus(), 50);
+      }
+      document.getElementById('btn-cancel-admin-pw').addEventListener('click', () => adminPwModal.classList.remove('open'));
+
+      function verifyAndEnterAdmin(pw, errEl) {
+        const currentPw = String(state.adminPassword || '2569').trim();
+        if (String(pw || '').trim() !== currentPw) { errEl.classList.add('visible'); return; }
+        errEl.classList.remove('visible');
+        adminPwModal.classList.remove('open');
+
+        let dropped = false;
+        if (mySessionGuestId) {
+          dropped = purgeGuestDataById(mySessionGuestId, true);
+          setMySessionGuest(null);
+        }
+        state.adminLevel = 'super';
+        state.deviceRole = 'all';
+        document.getElementById('gatekeeper-screen').style.display = 'none';
+        document.getElementById('party-lobby-screen').style.display = 'block';
+        renderAll();
+        if (dropped) broadcastLocalOnly('admin_dropped_player');
+      }
+
+      document.getElementById('btn-confirm-admin-pw').addEventListener('click', () => verifyAndEnterAdmin(adminPwInput.value, adminPwError));
+      adminPwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyAndEnterAdmin(adminPwInput.value, adminPwError); });
+      document.getElementById('tb-enter-admin-top-btn').addEventListener('click', openAdminPasswordModal);
+
+      // Preview Countdown
+      const previewCelebrateBtn = document.getElementById('tb-preview-celebrate-btn');
+      if (previewCelebrateBtn) {
+        previewCelebrateBtn.addEventListener('click', () => {
+          if (!isAnyAdmin()) return;
+          superHostCountdownPreview = !superHostCountdownPreview;
+          previewCelebrateBtn.textContent = superHostCountdownPreview ? '⏱️ กลับสู่นับถอยหลัง' : '👁️ พรีวิวจบ Countdown';
+          previewCelebrateBtn.classList.toggle('green-status', superHostCountdownPreview);
+          tickCountdown();
+          if (superHostCountdownPreview) { triggerGrandConfetti(); triggerHapticVibration(40); }
+        });
+      }
+
+      // Change Admin Password
+      const changePwModal = document.getElementById('change-pw-modal');
+      document.getElementById('tb-change-pw-btn').addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        document.getElementById('old-admin-pw-input').value = '';
+        document.getElementById('pw-super-input').value = state.adminPassword || '';
+        document.getElementById('change-pw-error').classList.remove('visible');
+        document.getElementById('change-pw-success').style.display = 'none';
+        changePwModal.classList.add('open');
+      });
+      document.getElementById('btn-cancel-change-pw').addEventListener('click', () => changePwModal.classList.remove('open'));
+      document.getElementById('btn-save-change-pw').addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        const oldV = document.getElementById('old-admin-pw-input').value.trim();
+        const vSuper = document.getElementById('pw-super-input').value.trim();
+        const err = document.getElementById('change-pw-error');
+        if (oldV !== String(state.adminPassword || '2569').trim()) {
+          err.textContent = '❌ รหัสผ่าน Host ปัจจุบันไม่ถูกต้อง';
+          err.classList.add('visible');
+          return;
+        }
+        if (!vSuper) {
+          err.textContent = '❌ กรุณาระบุรหัสผ่าน Host ใหม่ (ห้ามเว้นว่าง)';
+          err.classList.add('visible');
+          return;
+        }
+        err.classList.remove('visible');
+        state.adminPassword = vSuper;
+        try { localStorage.setItem(ADMIN_PW_STORAGE_KEY, JSON.stringify({ super: vSuper })); } catch (e) {}
+        document.getElementById('change-pw-success').style.display = 'block';
+        syncAdminCore('admin_pw_changed');
+      });
+
+      // Theme Toggle
+      const THEME_STORAGE_KEY = 'happynewyear_theme_mode_v2';
+      const themeBtn = document.getElementById('tb-theme-toggle-btn');
+      function applyThemeMode(isLight) {
+        document.body.classList.toggle('light-mode', isLight);
+        if (themeBtn) {
+          themeBtn.innerHTML = isLight ? '🌙<span class="tb-label-text"> มืด</span>' : '☀️<span class="tb-label-text"> สว่าง</span>';
+          themeBtn.classList.toggle('orange-status', isLight);
+        }
+      }
+      try {
+        applyThemeMode(localStorage.getItem(THEME_STORAGE_KEY) !== 'dark');
+      } catch (e) { applyThemeMode(true); }
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const nextIsLight = !document.body.classList.contains('light-mode');
+          applyThemeMode(nextIsLight);
+          try { localStorage.setItem(THEME_STORAGE_KEY, nextIsLight ? 'light' : 'dark'); } catch (e) {}
+          triggerHapticVibration(25);
+        });
+      }
+
+      // Fullscreen Toggle
+      const fsBtn = document.getElementById('tb-fullscreen-btn');
+      function updateFullscreenBtnUI() {
+        if (!fsBtn) return;
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        fsBtn.innerHTML = isFs ? '🗗<span class="tb-label-text"> แสดง URL</span>' : '⛶<span class="tb-label-text"> เต็มจอ</span>';
+        fsBtn.classList.toggle('green-status', isFs);
+      }
+      if (fsBtn) {
+        fsBtn.addEventListener('click', () => {
+          try {
+            const docEl = document.documentElement;
+            const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            if (!isFs) {
+              const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+              if (typeof req === 'function') { const res = req.call(docEl); if (res && res.catch) res.catch(() => {}); }
+            } else {
+              const ex = document.exitFullscreen || document.webkitExitFullscreen;
+              if (typeof ex === 'function') { const res = ex.call(document); if (res && res.catch) res.catch(() => {}); }
+            }
+          } catch (e) {}
+          triggerHapticVibration(25);
+        });
+        document.addEventListener('fullscreenchange', updateFullscreenBtnUI);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenBtnUI);
+      }
+
+      // Manual Refresh
+      const refreshBtn = document.getElementById('tb-refresh-sync-btn');
+      refreshBtn.addEventListener('click', async () => {
+        refreshBtn.textContent = '⏳...';
+        if (getFirebaseRootUrl()) await fetchFirebaseRoomOnce();
+        else { try { if (syncChannel) syncChannel.postMessage({ type: 'REQUEST_STATE' }); } catch (e) {} }
+        renderAll();
+        checkPendingWinnerPopups();
+        checkMyGiftQueueTurnPopup();
+        setTimeout(() => { refreshBtn.innerHTML = '🔄<span class="tb-label-text"> รีเฟรช</span>'; }, 400);
+      });
+
+      // Participant Check-in
+      const guestInput = document.getElementById('gatekeeper-guest-name-input');
+      const guestError = document.getElementById('gatekeeper-error-text');
+      const submitCheckinBtn = document.getElementById('btn-gatekeeper-submit');
+      let isCheckingIn = false;
+
+      async function handleCheckin() {
+        if (isCheckingIn) return;
+        const existing = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
+        if (existing) {
+          existing.isIdle = false;
+          state.deviceRole = mySessionGuestId;
+          document.getElementById('gatekeeper-screen').style.display = 'none';
+          document.getElementById('party-lobby-screen').style.display = 'block';
+          renderAll();
+          checkPendingWinnerPopups();
+          checkMyGiftQueueTurnPopup();
+          fbWriteSubpath(`guests/${encodeURIComponent(existing.id)}`, existing, 'PUT');
+          broadcastLocalOnly('guest_reconnected');
+          return;
+        }
+
+        const name = guestInput.value.replace(/\s+/g, ' ').trim();
+        if (!name) {
+          guestError.textContent = 'กรุณาระบุชื่อ หรือฉายาของคุณ';
+          guestError.classList.add('visible');
+          return;
+        }
+
+        isCheckingIn = true;
+        submitCheckinBtn.disabled = true;
+        try {
+          if (getFirebaseRootUrl() && !fbInitialLoaded) await fetchFirebaseRoomOnce();
+          const matchedGuest = state.guests.find(g => g.name.toLowerCase() === name.toLowerCase());
+          const recoverBox = document.getElementById('gatekeeper-recover-box');
+          if (matchedGuest) {
+            guestError.textContent = '❌ ชื่อหรือฉายานี้มีอยู่ในห้องแล้ว (หากเป็นเครื่องเดิมที่หลุด กดปุ่มกู้คืนด้านล่างได้เลย)';
+            guestError.classList.add('visible');
+            if (recoverBox) {
+              document.getElementById('recover-guest-name').textContent = matchedGuest.name;
+              recoverBox.dataset.guestId = matchedGuest.id;
+              recoverBox.style.display = 'block';
+            }
+            return;
+          }
+          if (recoverBox) { recoverBox.style.display = 'none'; delete recoverBox.dataset.guestId; }
+          guestError.classList.remove('visible');
+          const newId = 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          const guestObj = { id: newId, name, order: Date.now(), isIdle: false };
+          state.guests.push(guestObj);
+          setMySessionGuest(newId);
+          state.adminLevel = 'none';
+          state.deviceRole = newId;
+          guestInput.value = '';
+          document.getElementById('gatekeeper-screen').style.display = 'none';
+          document.getElementById('party-lobby-screen').style.display = 'block';
+          renderAll();
+          fbWriteSubpath(`guests/${encodeURIComponent(newId)}`, guestObj, 'PUT');
+          broadcastLocalOnly('guest_checkin');
+          triggerGrandConfetti();
+        } finally {
+          isCheckingIn = false;
+          submitCheckinBtn.disabled = false;
+        }
+      }
+      submitCheckinBtn.addEventListener('click', handleCheckin);
+      guestInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleCheckin(); });
+
+      // Detect In-App Browser
+      try {
+        const isInAppBrowser = /Line\/|FBAN|FBAV|Instagram|MicroMessenger|Twitter/i.test(navigator.userAgent || '');
+        const inAppBanner = document.getElementById('inapp-browser-warning');
+        if (isInAppBrowser && inAppBanner) inAppBanner.style.display = 'block';
+      } catch (e) {}
+
+      // Recover Existing Guest
+      const recoverGuestBtn = document.getElementById('btn-recover-existing-guest');
+      if (recoverGuestBtn) {
+        recoverGuestBtn.addEventListener('click', () => {
+          const recoverBox = document.getElementById('gatekeeper-recover-box');
+          const gid = recoverBox ? recoverBox.dataset.guestId : '';
+          const targetGuest = gid ? state.guests.find(g => g.id === gid) : null;
+          if (!targetGuest) {
+            if (recoverBox) recoverBox.style.display = 'none';
+            guestError.textContent = '❌ ไม่พบชื่อดังกล่าวในห้องแล้ว กรุณากดลงชื่อใหม่';
+            guestError.classList.add('visible');
+            return;
+          }
+          targetGuest.isIdle = false;
+          setMySessionGuest(targetGuest.id);
+          state.adminLevel = 'none';
+          state.deviceRole = targetGuest.id;
+          guestInput.value = '';
+          guestError.classList.remove('visible');
+          if (recoverBox) { recoverBox.style.display = 'none'; delete recoverBox.dataset.guestId; }
+          document.getElementById('gatekeeper-screen').style.display = 'none';
+          document.getElementById('party-lobby-screen').style.display = 'block';
+          renderAll();
+          checkPendingWinnerPopups();
+          checkMyGiftQueueTurnPopup();
+          fbWriteSubpath(`guests/${encodeURIComponent(targetGuest.id)}`, targetGuest, 'PUT');
+          broadcastLocalOnly('guest_recovered');
+        });
+      }
+
+      document.getElementById('btn-return-to-my-lobby').addEventListener('click', () => {
+        const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
+        if (me) {
+          me.isIdle = false;
+          state.deviceRole = mySessionGuestId;
+          document.getElementById('gatekeeper-screen').style.display = 'none';
+          document.getElementById('party-lobby-screen').style.display = 'block';
+          renderAll();
+          checkPendingWinnerPopups();
+          checkMyGiftQueueTurnPopup();
+          fbWriteSubpath(`guests/${encodeURIComponent(me.id)}`, me, 'PUT');
+          broadcastLocalOnly('guest_reconnected');
+        }
+      });
+
+      document.getElementById('btn-leave-party').addEventListener('click', () => {
+        if (!mySessionGuestId) return;
+        askSafetyConfirm(
+          'ออกจากงานปาร์ตี้?',
+          'หากออกตอนนี้ ชื่อของคุณและสิทธิ์ในคิวแลกของขวัญจะถูกลบออกจากห้อง ต้องการออกใช่หรือไม่?',
+          () => {
+            if (!mySessionGuestId) return;
+            const gid = mySessionGuestId;
+            purgeGuestDataById(gid, true);
+            setMySessionGuest(null);
+            state.deviceRole = 'guest_unselected';
+            try { if (syncChannel) syncChannel.postMessage({ type: 'GUEST_LEAVE', guestId: gid }); } catch (e) {}
+            broadcastLocalOnly('guest_left');
+            document.getElementById('party-lobby-screen').style.display = 'none';
+            document.getElementById('gatekeeper-screen').style.display = 'block';
+            renderAll();
+          }
+        );
+      });
+
+      function markScreenSleep() {
+        const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
+        if (me && !me.isIdle) {
+          me.isIdle = true;
+          fbWriteSubpath(`guests/${encodeURIComponent(me.id)}`, me, 'PUT', true);
+          broadcastLocalOnly('guest_idle');
+        }
+      }
+
+      let hostWakeLockSentinel = null;
+      let hostWakeLockRequesting = false;
+      async function requestHostWakeLock() {
+        if (!isAnyAdmin()) { await releaseHostWakeLock(); return; }
+        if (!('wakeLock' in navigator) || typeof navigator.wakeLock?.request !== 'function') return;
+        if (document.visibilityState !== 'visible') return;
+        if (hostWakeLockSentinel && !hostWakeLockSentinel.released) return;
+        if (hostWakeLockRequesting) return;
+        hostWakeLockRequesting = true;
+        try {
+          const sentinel = await navigator.wakeLock.request('screen');
+          hostWakeLockSentinel = sentinel;
+          sentinel.addEventListener('release', () => { if (hostWakeLockSentinel === sentinel) hostWakeLockSentinel = null; });
+        } catch (e) { hostWakeLockSentinel = null; } finally { hostWakeLockRequesting = false; }
+      }
+      async function releaseHostWakeLock() {
+        const cur = hostWakeLockSentinel;
+        hostWakeLockSentinel = null;
+        if (cur && typeof cur.release === 'function' && !cur.released) { try { await cur.release(); } catch (e) {} }
+      }
+
+      async function handleScreenWake() {
+        if (document.visibilityState === 'visible' && isAnyAdmin()) await requestHostWakeLock();
+        if (getFirebaseRootUrl()) await fetchFirebaseRoomOnce();
+        const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
+        if (me) {
+          if (me.isIdle) {
+            me.isIdle = false;
+            fbWriteSubpath(`guests/${encodeURIComponent(me.id)}`, me, 'PUT');
+            broadcastLocalOnly('guest_active');
+          }
+          renderAll();
+          checkPendingWinnerPopups();
+          checkMyGiftQueueTurnPopup();
+        }
+      }
+
+      window.addEventListener('pagehide', markScreenSleep);
+      window.addEventListener('pageshow', handleScreenWake);
+      window.addEventListener('focus', handleScreenWake);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') markScreenSleep();
+        else handleScreenWake();
+      });
+
+      function updateRoleVisibility() {
+        if (state.deviceRole !== 'all' && state.deviceRole !== 'guest_unselected' && !state.guests.some(g => g.id === state.deviceRole)) {
+          if (getFirebaseRootUrl() && !fbInitialLoaded) return;
+          setMySessionGuest(null);
+          state.deviceRole = 'guest_unselected';
+          document.getElementById('party-lobby-screen').style.display = 'none';
+          document.getElementById('gatekeeper-screen').style.display = 'block';
+        }
+        if (state.deviceRole === 'all' && state.adminLevel === 'none') state.adminLevel = 'super';
+        const isAdmin = isAnyAdmin();
+        if (isAdmin) requestHostWakeLock(); else releaseHostWakeLock();
+
+        document.querySelectorAll('.admin-only-control').forEach(el => { el.style.display = isAdmin ? '' : 'none'; });
+        document.querySelectorAll('.participant-only-control').forEach(el => { el.style.display = !isAdmin ? '' : 'none'; });
+
+        const tbLbl = document.getElementById('tb-identity-label');
+        const leaveBtn = document.getElementById('btn-leave-party');
+        const myPrizesBtn = document.getElementById('btn-view-my-prizes');
+        const bannerTxt = document.getElementById('role-banner-text');
+
+        if (isAdmin) {
+          tbLbl.textContent = '👑 Host';
+          leaveBtn.style.display = 'none';
+          myPrizesBtn.style.display = 'none';
+          document.getElementById('role-banner-icon').textContent = '👑';
+          bannerTxt.innerHTML = 'โหมดผู้จัดงาน: <strong style="color:#fde68a;">👑 Host (คุมทุกหมวด)</strong>';
+        } else if (state.deviceRole !== 'guest_unselected') {
+          const me = state.guests.find(g => g.id === state.deviceRole);
+          const nm = me ? me.name : 'ผู้เข้าร่วม';
+          const myWonList = getActivePrizeAlerts().filter(a => a && Array.isArray(a.targetGuestIds) && a.targetGuestIds.includes(state.deviceRole));
+          tbLbl.textContent = nm;
+          leaveBtn.style.display = 'inline-flex';
+          if (myWonList.length > 0) {
+            myPrizesBtn.style.display = 'inline-flex';
+            myPrizesBtn.textContent = `🏆 รางวัลของฉัน (${myWonList.length})`;
+          } else {
+            myPrizesBtn.style.display = 'none';
+          }
+          document.getElementById('role-banner-icon').textContent = '📱';
+          bannerTxt.innerHTML = `มือถือของ: <strong style="color:#fde68a;">${escapeHtml(nm)}</strong>`;
+        } else {
+          tbLbl.textContent = 'ยังไม่ลงชื่อ';
+          leaveBtn.style.display = 'none';
+          myPrizesBtn.style.display = 'none';
+        }
+
+        if (!isAdmin && superHostCountdownPreview) {
+          superHostCountdownPreview = false;
+          const prevBtn = document.getElementById('tb-preview-celebrate-btn');
+          if (prevBtn) { prevBtn.textContent = '👁️ พรีวิวจบ Countdown'; prevBtn.classList.remove('green-status'); }
+          tickCountdown();
+        }
+        const myGuest = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
+        document.getElementById('gatekeeper-checkin-form').style.display = myGuest ? 'none' : 'block';
+        document.getElementById('gatekeeper-already-registered-box').style.display = myGuest ? 'block' : 'none';
+        if (myGuest) document.getElementById('already-reg-name').textContent = myGuest.name;
+      }
+
+      /* === PART 5: NAVIGATION, GUESTS, LUCKY WHEEL & GIFT EXCHANGE === */
+      function renderGuestGridOnly() {
+        const grid = document.getElementById('main-guests-display-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        const isAdmin = isAnyAdmin();
+
+        if (state.guests.length === 0) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">💡 ยังไม่มีรายชื่อผู้เข้าร่วมออนไลน์ในขณะนี้</div>';
+        } else {
+          const icons = ['😎', '😄', '🎉', '🌟', '🔥', '🎈', '🐱', '🐶'];
+          state.guests.forEach((g, idx) => {
+            const card = document.createElement('div');
+            card.className = 'guest-avatar-card' + (state.deviceRole === g.id ? ' is-me' : '') + (g.isIdle ? ' is-grace' : '');
+            const del = isAdmin ? `<button type="button" class="btn btn-ghost-danger" style="position:absolute;top:4px;right:4px;min-height:22px;padding:2px 6px;font-size:10px;" onclick="removeGuest('${escapeHtml(g.id)}')">ลบ</button>` : '';
+            const statusTxt = g.isIdle ? ' • 💤 พักจอ' : ' • 🟢';
+            card.innerHTML = `${del}<div style="font-size:20px;margin-top:2px;">${icons[idx % icons.length]}</div><div class="guest-avatar-name">${escapeHtml(g.name)}</div><div class="guest-badge">#${idx + 1}${state.deviceRole === g.id ? ' • คุณ' : statusTxt}</div>`;
+            grid.appendChild(card);
+          });
+        }
+      }
+
+      function renderActiveModule(mod) {
+        const active = mod || state.activeModule || 'checkin';
+        if (active === 'checkin') renderGuestGridOnly();
+        else if (active === 'luckydraw') { renderPrizes(); syncWheelStageUI(); drawLuckyWheel(); }
+        else if (active === 'giftdraw') updateCircularLoopUI();
+      }
+
+      window.switchMainModule = function(mod) {
+        state.activeModule = mod;
+        document.querySelectorAll('.action-card').forEach(c => c.classList.remove('active'));
+        document.getElementById('card-' + mod)?.classList.add('active');
+        const key = mod === 'checkin' ? 'main' : mod;
+        document.querySelectorAll('.view-section').forEach(s => { s.style.display = 'none'; });
+        document.getElementById('view-section-' + key).style.display = 'block';
+        renderActiveModule(mod);
+        if (key === 'luckydraw') setTimeout(drawLuckyWheel, 30);
+      };
+
+      function renderGuests() {
+        updateRoleVisibility();
+        document.querySelectorAll('.guest-counter-val').forEach(el => { el.textContent = state.guests.length; });
+        document.getElementById('tb-joined-count').textContent = state.guests.length;
+        renderActiveModule(state.activeModule);
+      }
+
+      window.removeGuest = function(id) {
+        if (!isAnyAdmin()) return;
+        const g = state.guests.find(item => item.id === id);
+        askSafetyConfirm('ลบรายชื่อผู้เข้าร่วม?', `ต้องการลบชื่อ "${g ? g.name : ''}" ออกจากห้องใช่หรือไม่?`, () => {
+          purgeGuestDataById(id, true);
+          renderAll();
+          broadcastLocalOnly('guest_removed');
+        });
+      };
+
+      // --- Lucky Wheel ---
+      const wheelCanvas = document.getElementById('lucky-wheel-canvas');
+      const wCtx = wheelCanvas.getContext('2d');
+      const drawPrizeSelect = document.getElementById('draw-prize-select');
+      const mainStageDrawBtn = document.getElementById('main-stage-draw-btn');
+      let wheelAngle = 0, wheelIsSpinning = false;
+
+      function getActiveWheelPool() {
+        return state.guests.filter(g => !state.luckyDrawExclusions.includes(g.id) && !state.wheelManualExclusions.includes(g.id));
+      }
+
+      function renderWheelExclusionChips() {
+        const box = document.getElementById('wheel-exclusion-chips-container');
+        if (!box) return;
+        box.innerHTML = '';
+        if (!state.guests.length) {
+          box.innerHTML = '<span style="font-size: 11px; color: var(--muted);">ยังไม่มีรายชื่อผู้เข้าร่วมในขณะนี้</span>';
+          return;
+        }
+        state.guests.forEach(g => {
+          const isManualEx = state.wheelManualExclusions.includes(g.id);
+          const isWonEx = state.luckyDrawExclusions.includes(g.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'wheel-exclude-chip' + (isManualEx ? ' is-excluded' : (isWonEx ? ' is-won' : ''));
+          if (isManualEx) {
+            btn.innerHTML = `🚫 ${escapeHtml(g.name)} <small>(ยกเว้น)</small>`;
+          } else if (isWonEx) {
+            btn.innerHTML = `🏆 ${escapeHtml(g.name)} <small>(ได้รางวัลแล้ว)</small>`;
+          } else {
+            btn.innerHTML = `✅ ${escapeHtml(g.name)}`;
+          }
+          btn.onclick = () => window.toggleWheelExcludeGuest(g.id);
+          box.appendChild(btn);
+        });
+      }
+
+      window.toggleWheelExcludeGuest = function(guestId) {
+        if (!isAnyAdmin() || wheelIsSpinning) return;
+        const mIdx = state.wheelManualExclusions.indexOf(guestId);
+        const wIdx = state.luckyDrawExclusions.indexOf(guestId);
+        if (mIdx !== -1) state.wheelManualExclusions.splice(mIdx, 1);
+        else if (wIdx !== -1) state.luckyDrawExclusions.splice(wIdx, 1);
+        else state.wheelManualExclusions.push(guestId);
+        triggerHapticVibration(35);
+        renderWheelExclusionChips();
+        drawLuckyWheel();
+        syncAdminCore('wheel_manual_exclude_toggled');
+      };
+
+      function renderPrizes() {
+        renderWheelExclusionChips();
+        drawPrizeSelect.innerHTML = '<option value="">-- ไม่ระบุชื่อของรางวัล (สุ่มรายชื่อทั่วไป) --</option>';
+        const tags = document.getElementById('prize-tags-container');
+        tags.innerHTML = '';
+        state.prizes.forEach((p, idx) => {
+          const opt = document.createElement('option');
+          opt.value = p; opt.textContent = `🎁 ${p}`;
+          drawPrizeSelect.appendChild(opt);
+          const chip = document.createElement('span');
+          chip.className = 'prize-tag-chip';
+          chip.innerHTML = `<span>🎁 ${escapeHtml(p)}</span><button type="button" onclick="removePrizeByIndex(${idx})">✕</button>`;
+          tags.appendChild(chip);
+        });
+        if (state.prizes.includes(state.selectedPrize)) {
+          if (document.activeElement !== drawPrizeSelect) drawPrizeSelect.value = state.selectedPrize;
+        } else {
+          state.selectedPrize = state.prizes[0] || '';
+          if (document.activeElement !== drawPrizeSelect) drawPrizeSelect.value = state.selectedPrize;
+        }
+
+        const exhaustedBanner = document.getElementById('prizes-exhausted-banner');
+        if (exhaustedBanner) exhaustedBanner.style.display = (state.hadConfiguredPrizes && state.prizes.length === 0) ? 'block' : 'none';
+
+        const shownPrize = (state.wheelStage.status !== 'idle' && state.wheelStage.prizeName) ? state.wheelStage.prizeName : state.selectedPrize;
+        document.getElementById('active-draw-prize-label').textContent = shownPrize ? `🎁 รางวัล: ${shownPrize}` : '🎁 รางวัล: สุ่มผู้โชคดีทั่วไป';
+      }
+
+      drawPrizeSelect.addEventListener('change', () => {
+        if (!isAnyAdmin()) return;
+        state.selectedPrize = drawPrizeSelect.value;
+        if (state.wheelStage.status !== 'spinning') state.wheelStage.status = 'idle';
+        renderPrizes();
+        syncAdminCore('prize_selected');
+      });
+      function addCustomPrizeAction() {
+        const inp = document.getElementById('draw-prize-input-field');
+        const val = inp.value.trim();
+        if (!isAnyAdmin() || !val) return;
+        state.prizes.push(val);
+        state.hadConfiguredPrizes = true;
+        state.selectedPrize = val;
+        inp.value = '';
+        renderPrizes();
+        syncAdminCore('prize_added');
+      }
+      document.getElementById('btn-add-custom-prize').addEventListener('click', addCustomPrizeAction);
+      document.getElementById('draw-prize-input-field').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addCustomPrizeAction(); }
+      });
+      window.removePrizeByIndex = function(idx) {
+        if (!isAnyAdmin()) return;
+        const rem = state.prizes.splice(idx, 1)[0];
+        if (state.selectedPrize === rem) state.selectedPrize = state.prizes[0] || '';
+        renderPrizes();
+        syncAdminCore('prize_removed');
+      };
+      document.getElementById('btn-clear-all-prizes').addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        askSafetyConfirm('ล้างรายการของรางวัลทั้งหมด?', 'รายการของรางวัลที่ตั้งไว้ในวงล้อจะถูกล้างออกทั้งหมด', () => {
+          state.prizes = []; state.hadConfiguredPrizes = false; state.selectedPrize = '';
+          renderPrizes(); syncAdminCore('prizes_cleared');
+        });
+      });
+      document.getElementById('btn-restore-wheel-names').addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        state.luckyDrawExclusions = [];
+        state.wheelStage = { spinId: '', status: 'idle', finalAngle: wheelAngle, winnerId: '', winnerName: '', prizeName: '' };
+        renderWheelExclusionChips(); syncWheelStageUI(); drawLuckyWheel(); syncAdminCore('wheel_restored');
+      });
+
+      function getWheelRenderPool() {
+        const ws = state.wheelStage;
+        if (ws && (ws.status === 'spinning' || ws.status === 'winner') && Array.isArray(ws.poolSnapshot) && ws.poolSnapshot.length > 0) return ws.poolSnapshot;
+        return getActiveWheelPool();
+      }
+
+      function drawLuckyWheel() {
+        const pool = getWheelRenderPool();
+        const N = pool.length;
+        const cx = wheelCanvas.width / 2, cy = wheelCanvas.height / 2, r = cx - 12;
+        document.getElementById('wheel-pool-counter-badge').textContent = `ในวงล้อ: ${N} / ${state.guests.length} คน`;
+        wCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+
+        if (N === 0) {
+          wCtx.beginPath(); wCtx.arc(cx, cy, r, 0, Math.PI * 2); wCtx.fillStyle = '#1e293b'; wCtx.fill();
+          wCtx.fillStyle = '#94a3b8'; wCtx.font = 'bold 13px Prompt'; wCtx.textAlign = 'center'; wCtx.textBaseline = 'middle';
+          wCtx.fillText(state.guests.length === 0 ? 'รอผู้ร่วมงานลงชื่อเข้าห้องเพื่อหมุนวงล้อ' : 'ทุกคนในวงล้อได้รางวัลครบแล้ว', cx, cy);
+          return;
+        }
+        const slice = (Math.PI * 2) / N;
+        const cols = ['#f59e0b', '#ec4899', '#3b82f6', '#10b981', '#8b5cf6', '#06b6d4', '#f43f5e', '#eab308'];
+        wCtx.save(); wCtx.translate(cx, cy); wCtx.rotate(wheelAngle);
+        for (let i = 0; i < N; i++) {
+          wCtx.beginPath(); wCtx.moveTo(0, 0); wCtx.arc(0, 0, r, i * slice, (i + 1) * slice); wCtx.closePath();
+          wCtx.fillStyle = cols[i % cols.length]; wCtx.fill();
+          wCtx.strokeStyle = 'rgba(15,23,42,0.5)'; wCtx.lineWidth = 2; wCtx.stroke();
+          wCtx.save(); wCtx.rotate(i * slice + slice / 2);
+          wCtx.textAlign = 'right'; wCtx.textBaseline = 'middle'; wCtx.fillStyle = '#fff';
+          wCtx.font = N > 12 ? 'bold 11px Prompt' : 'bold 13px Prompt';
+          const nm = pool[i].name;
+          wCtx.fillText(nm.length > 14 ? nm.slice(0, 12) + '..' : nm, r - 18, 0);
+          wCtx.restore();
+        }
+        wCtx.restore();
+        wCtx.beginPath(); wCtx.arc(cx, cy, 22, 0, Math.PI * 2); wCtx.fillStyle = '#f59e0b'; wCtx.fill(); wCtx.lineWidth = 3; wCtx.strokeStyle = '#fff'; wCtx.stroke();
+      }
+
+      function syncWheelStageUI() {
+        const ws = state.wheelStage || { status: 'idle' };
+        const wrap = document.getElementById('stage-slot-wrapper');
+        const txt = document.getElementById('stage-slot-text');
+        const hint = document.getElementById('stage-slot-hint');
+
+        if (ws.status === 'spinning' && ws.spinId && ws.spinId !== lastAnimatedSpinId) {
+          lastAnimatedSpinId = ws.spinId;
+          runSyncedWheelAnimation(ws);
+          return;
+        }
+        if (wheelIsSpinning) return;
+
+        if (ws.status === 'winner' && ws.winnerName) {
+          if (typeof ws.finalAngle === 'number') wheelAngle = ws.finalAngle;
+          wrap.classList.remove('rolling'); wrap.classList.add('winner');
+          txt.style.color = ''; txt.classList.add('is-winner-text');
+          txt.textContent = `🎊 ${ws.winnerName} 🎊`;
+          hint.innerHTML = `ยินดีด้วย! ได้รับรางวัล <strong style="color:var(--brand);">${escapeHtml(ws.prizeName || 'รางวัลผู้โชคดีประจำปีใหม่')}</strong>`;
+        } else if (ws.status !== 'spinning') {
+          wrap.classList.remove('rolling', 'winner');
+          txt.classList.remove('is-winner-text'); txt.style.color = 'var(--brand)';
+          txt.textContent = 'รอผู้จัดงาน (Host) กดหมุนวงล้อ';
+          hint.textContent = 'เมื่อหมุนได้ผู้ชนะ ป๊อปอัพจะเด้งแจ้งเตือนบนหน้าจอมือถือของผู้โชคดีทันที!';
+        }
+      }
+
+      let wheelFallbackTimer = null;
+      function clearWheelFallbackTimer() { if (wheelFallbackTimer) { clearTimeout(wheelFallbackTimer); wheelFallbackTimer = null; } }
+
+      function finalizeWheelSpinWinner(wsSnapshot) {
+        clearWheelFallbackTimer();
+        wheelIsSpinning = false;
+        mainStageDrawBtn.disabled = false;
+        if (typeof wsSnapshot.finalAngle === 'number') wheelAngle = wsSnapshot.finalAngle;
+        if (isAnyAdmin() && state.wheelStage && state.wheelStage.spinId === wsSnapshot.spinId && state.wheelStage.status === 'spinning') {
+          state.wheelStage.status = 'winner';
+          state.winners.unshift({
+            name: wsSnapshot.winnerName,
+            prize: wsSnapshot.prizeName,
+            timestamp: new Date().toLocaleTimeString('th-TH')
+          });
+          if (document.getElementById('chk-remove-after-win').checked && wsSnapshot.winnerId && !state.luckyDrawExclusions.includes(wsSnapshot.winnerId)) {
+            state.luckyDrawExclusions.push(wsSnapshot.winnerId);
+          }
+          const prizeIdx = state.prizes.indexOf(wsSnapshot.prizeName);
+          if (prizeIdx !== -1) { state.prizes.splice(prizeIdx, 1); state.selectedPrize = state.prizes[0] || ''; }
+          triggerWinnerNotification(wsSnapshot.winnerId, wsSnapshot.winnerName, wsSnapshot.prizeName, 'วงล้อจับรางวัล Lucky Draw');
+          renderAll();
+          syncAdminCore('wheel_winner');
+        } else {
+          syncWheelStageUI();
+          drawLuckyWheel();
+        }
+      }
+
+      function runSyncedWheelAnimation(wsSnapshot) {
+        clearWheelFallbackTimer();
+        wheelIsSpinning = true;
+        mainStageDrawBtn.disabled = true;
+        const wrap = document.getElementById('stage-slot-wrapper');
+        const txt = document.getElementById('stage-slot-text');
+        const hint = document.getElementById('stage-slot-hint');
+        wrap.classList.remove('winner'); wrap.classList.add('rolling');
+        txt.classList.remove('is-winner-text'); txt.style.color = 'var(--brand)';
+        txt.textContent = '🎡 วงล้อกำลังหมุน...';
+        hint.textContent = `กำลังสุ่มผู้โชคดีรับรางวัล: ${wsSnapshot.prizeName || 'รางวัลผู้โชคดีประจำปีใหม่'}`;
+
+        const startAngle = wheelAngle;
+        const targetAngle = typeof wsSnapshot.finalAngle === 'number' && wsSnapshot.finalAngle > startAngle ? wsSnapshot.finalAngle : startAngle + Math.PI * 10;
+        const duration = 3100;
+        const startTime = performance.now();
+
+        function stepFrame(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const easeOut = 1 - Math.pow(1 - t, 3);
+          wheelAngle = startAngle + (targetAngle - startAngle) * easeOut;
+          drawLuckyWheel();
+          if (t < 1) requestAnimationFrame(stepFrame);
+          else finalizeWheelSpinWinner(wsSnapshot);
+        }
+        requestAnimationFrame(stepFrame);
+        wheelFallbackTimer = setTimeout(() => {
+          if (wheelIsSpinning && state.wheelStage && state.wheelStage.spinId === wsSnapshot.spinId && state.wheelStage.status === 'spinning') {
+            finalizeWheelSpinWinner(wsSnapshot);
+          }
+        }, duration + 400);
+      }
+
+      mainStageDrawBtn.addEventListener('click', () => {
+        const pool = getActiveWheelPool();
+        if (!isAnyAdmin() || wheelIsSpinning || !pool.length) return;
+        const N = pool.length;
+        const slice = (Math.PI * 2) / N;
+        const extraRotation = Math.PI * 10 + Math.random() * Math.PI * 4;
+        const finalAngle = wheelAngle + extraRotation;
+        let norm = (1.5 * Math.PI - finalAngle) % (Math.PI * 2);
+        if (norm < 0) norm += Math.PI * 2;
+        const winner = pool[Math.floor(norm / slice) % N];
+        const prize = state.selectedPrize || 'รางวัลผู้โชคดีประจำปีใหม่';
+        state.wheelStage = {
+          spinId: 'sp_' + Date.now(),
+          status: 'spinning',
+          finalAngle,
+          winnerId: winner.id,
+          winnerName: winner.name,
+          prizeName: prize,
+          poolSnapshot: pool.map(p => ({ id: p.id, name: p.name }))
+        };
+        renderPrizes();
+        syncAdminCore('wheel_spin_start');
+        syncWheelStageUI();
+      });
+
+      function renderWinners() {
+        const list = document.getElementById('winners-history-list');
+        const empty = document.getElementById('winners-empty-state');
+        const clr = document.getElementById('clear-winners-btn');
+        const lineBtn = document.getElementById('btn-open-line-summary-card');
+        document.getElementById('stats-winners-count').textContent = state.winners.length;
+        list.innerHTML = '';
+        if (lineBtn) lineBtn.style.display = isAnyAdmin() ? 'inline-flex' : 'none';
+        if (!state.winners.length) {
+          empty.style.display = 'block'; list.style.display = 'none'; clr.style.display = 'none';
+          return;
+        }
+        empty.style.display = 'none'; list.style.display = 'flex';
+        clr.style.display = isAnyAdmin() ? 'inline-flex' : 'none';
+        state.winners.forEach(w => {
+          const li = document.createElement('li');
+          li.className = 'item-row';
+          li.innerHTML = `<div><div style="font-weight:600;">🎉 ${escapeHtml(w.name)}</div><div class="item-meta">${escapeHtml(w.prize)} (${escapeHtml(w.timestamp)})</div></div>`;
+          list.appendChild(li);
+        });
+      }
+      document.getElementById('clear-winners-btn').addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        askSafetyConfirm('ล้างประวัติผู้โชคดีทั้งหมด?', 'ประวัติรายชื่อผู้ได้รับรางวัลทั้งหมดจะถูกล้างออก และหน้าต่างแจ้งเตือนรางวัลบนมือถือผู้เล่นจะถูกปิดด้วย', () => {
+          state.winners = []; state.prizeAlerts = []; state.winnersClearedAt = Date.now();
+          pendingModalAlertIds = []; winnerPopupModal.classList.remove('open');
+          renderAll(); syncAdminCore('winners_cleared');
+        });
+      });
+
+      // --- Circular Single-Loop Gift Exchange ---
+      function isGiftWinnerEntry(w) {
+        const p = String(w?.prize || '');
+        const s = String(w?.source || '');
+        return p.startsWith('ของขวัญของ ') || s.includes('แลกของขวัญ');
+      }
+
+      function resetCircularLoop(clearRemote) {
+        state.giftClearedAt = Math.max(Number(state.giftClearedAt) || 0, Date.now());
+        state.circularLoopId = '';
+        state.circularHasStarted = false;
+        state.circularLoopPath = [];
+        state.circularCurrentIdx = 0;
+        state.circularDrawnList = [];
+        state.circularClaimedSteps = {};
+        if (Array.isArray(state.winners)) state.winners = state.winners.filter(w => !isGiftWinnerEntry(w));
+        if (Array.isArray(state.prizeAlerts)) state.prizeAlerts = state.prizeAlerts.filter(a => !String(a?.source || '').includes('แลกของขวัญ'));
+        pendingModalAlertIds = [];
+        if (winnerPopupModal && winnerPopupModal.classList.contains('open')) winnerPopupModal.classList.remove('open');
+        if (typeof fbMirror !== 'undefined' && fbMirror) fbMirror.circularSteps = {};
+        if (clearRemote !== false) fbWriteSubpath('circularSteps', null, 'DELETE');
+      }
+
+      function clearGiftExchangeHistory() {
+        if (!isAnyAdmin()) return;
+        state.giftClearedAt = Math.max(Number(state.giftClearedAt) || 0, Date.now());
+        state.circularDrawnList = [];
+        state.circularClaimedSteps = {};
+        if (Array.isArray(state.winners)) state.winners = state.winners.filter(w => !isGiftWinnerEntry(w));
+        if (Array.isArray(state.prizeAlerts)) state.prizeAlerts = state.prizeAlerts.filter(a => !String(a?.source || '').includes('แลกของขวัญ'));
+        pendingModalAlertIds = [];
+        if (winnerPopupModal && winnerPopupModal.classList.contains('open')) winnerPopupModal.classList.remove('open');
+        if (typeof fbMirror !== 'undefined' && fbMirror) fbMirror.circularSteps = {};
+        fbWriteSubpath('circularSteps', null, 'DELETE');
+        renderAll();
+        syncAdminCore('gift_history_cleared');
+      }
+
+      document.getElementById('btn-clear-gift-history')?.addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        askSafetyConfirm('ล้างประวัติเฉพาะการแลกของขวัญ?', 'จะลบเฉพาะรายการแลกของขวัญและป๊อปอัพรางวัลของขวัญ (ประวัติรางวัลวงล้อยังอยู่ครบ)', clearGiftExchangeHistory);
+      });
+
+      function getActiveGiftExchangePool() {
+        const exList = Array.isArray(state.giftExchangeExclusions) ? state.giftExchangeExclusions : [];
+        return state.guests.filter(g => !exList.includes(g.id));
+      }
+
+      function renderGiftExclusionChips() {
+        const box = document.getElementById('gift-exclusion-chips-container');
+        const eligEl = document.getElementById('gift-eligible-count');
+        const exPanel = document.getElementById('gift-exclusion-panel');
+        const exList = Array.isArray(state.giftExchangeExclusions) ? state.giftExchangeExclusions : [];
+        const pool = getActiveGiftExchangePool();
+        if (eligEl) eligEl.textContent = String(pool.length);
+        if (exPanel) exPanel.style.display = (isAnyAdmin() && !state.circularHasStarted) ? '' : 'none';
+        if (!box) return;
+        box.innerHTML = '';
+        if (!state.guests.length) {
+          box.innerHTML = '<span style="font-size: 11px; color: var(--muted);">ยังไม่มีรายชื่อผู้เข้าร่วมในขณะนี้</span>';
+          return;
+        }
+        state.guests.forEach(g => {
+          const isOptOut = exList.includes(g.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'wheel-exclude-chip' + (isOptOut ? ' is-excluded' : '');
+          btn.innerHTML = isOptOut ? `🚫 ${escapeHtml(g.name)} <small>• งดแลก</small>` : `✅ ${escapeHtml(g.name)}`;
+          btn.onclick = () => window.toggleGiftExcludeGuest(g.id);
+          box.appendChild(btn);
+        });
+      }
+
+      window.toggleGiftExcludeGuest = function(guestId) {
+        if (!isAnyAdmin() || state.circularHasStarted) return;
+        if (!Array.isArray(state.giftExchangeExclusions)) state.giftExchangeExclusions = [];
+        const idx = state.giftExchangeExclusions.indexOf(guestId);
+        if (idx !== -1) state.giftExchangeExclusions.splice(idx, 1);
+        else state.giftExchangeExclusions.push(guestId);
+        triggerHapticVibration(35);
+        renderGiftExclusionChips();
+        syncAdminCore('gift_exclude_toggled');
+      };
+
+      document.getElementById('btn-gift-include-all')?.addEventListener('click', () => {
+        if (!isAnyAdmin() || state.circularHasStarted) return;
+        state.giftExchangeExclusions = [];
+        triggerHapticVibration(30);
+        renderGiftExclusionChips();
+        syncAdminCore('gift_exclude_cleared');
+      });
+
+      document.getElementById('btn-gift-exclude-all')?.addEventListener('click', () => {
+        if (!isAnyAdmin() || state.circularHasStarted) return;
+        state.giftExchangeExclusions = state.guests.map(g => g.id);
+        triggerHapticVibration(30);
+        renderGiftExclusionChips();
+        syncAdminCore('gift_exclude_all');
+      });
+
+      document.getElementById('btn-loop-copy-result')?.addEventListener('click', async () => {
+        if (!state.circularDrawnList || !state.circularDrawnList.length) return;
+        const txt = '🎁 สรุปสายพานแลกของขวัญ\n' + state.circularDrawnList.map((d, i) => `คิวที่ ${i + 1}: ${d.giver} ได้ของขวัญของ ➔ ${d.receiver}`).join('\n');
+        try { if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(txt); } catch (e) {}
+        const fb = document.getElementById('gift-loop-copy-feedback');
+        if (fb) fb.style.display = 'block';
+        triggerHapticVibration(35);
+      });
+
+      document.getElementById('btn-start-circular-game').addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        const eligibleGuests = getActiveGiftExchangePool();
+        if (eligibleGuests.length < 2) {
+          document.getElementById('gift-loop-setup-hint').innerHTML = `<span style="color:var(--danger);">❌ ต้องมีผู้ร่วมแลกอย่างน้อย 2 คน (ปัจจุบันร่วมแลก <strong id="gift-eligible-count">${eligibleGuests.length}</strong> / <span class="guest-counter-val">${state.guests.length}</span> คน)</span>`;
+          return;
+        }
+        const pool = eligibleGuests.map(g => ({ id: g.id, name: g.name }));
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        state.circularLoopId = 'loop_' + Date.now();
+        state.circularLoopPath = pool;
+        state.circularCurrentIdx = 0;
+        state.circularDrawnList = [];
+        state.circularClaimedSteps = {};
+        state.circularHasStarted = true;
+        fbMirror.circularSteps = {};
+        fbWriteSubpath('circularSteps', null, 'DELETE');
+        updateCircularLoopUI();
+        checkMyGiftQueueTurnPopup();
+        syncAdminCore('gift_loop_started');
+      });
+
+      function updateCircularLoopUI() {
+        renderGiftExclusionChips();
+        const setup = document.getElementById('gift-loop-setup-view');
+        const active = document.getElementById('gift-loop-active-view');
+        const completed = isCircularLoopCompleted();
+
+        if (!state.circularHasStarted || (!completed && state.circularLoopPath.length < 2)) {
+          setup.style.display = 'block'; active.style.display = 'none';
+          return;
+        }
+        setup.style.display = 'none'; active.style.display = 'block';
+
+        const lastBox = document.getElementById('loop-last-action-box');
+        const inprog = document.getElementById('loop-inprogress-controls');
+        const comp = document.getElementById('loop-completion-display');
+        const drawBtn = document.getElementById('btn-loop-draw-gift');
+        const banner = document.getElementById('loop-queue-lock-banner');
+        const emgBox = document.getElementById('loop-admin-emergency-box');
+        const emgBtn = document.getElementById('btn-admin-emergency-loop');
+
+        if (state.circularDrawnList.length > 0) {
+          const last = state.circularDrawnList[state.circularDrawnList.length - 1];
+          lastBox.style.display = 'block';
+          document.getElementById('loop-result-text').innerHTML = `<strong>${escapeHtml(last.giver)}</strong> ได้รับของขวัญของ <strong>${escapeHtml(last.receiver)}</strong>!`;
+        } else {
+          lastBox.style.display = 'none';
+        }
+
+        if (completed) {
+          inprog.style.display = 'none'; comp.style.display = 'block';
+          if (emgBox) emgBox.style.display = 'none';
+          const copyFb = document.getElementById('gift-loop-copy-feedback');
+          if (copyFb) copyFb.style.display = 'none';
+          document.getElementById('gift-loop-complete-summary').innerHTML = '<strong>สรุปสายพานแลกของขวัญครบวงกลม:</strong><br>' +
+            state.circularDrawnList.map((d, i) => `➡️ คิวที่ ${i + 1}: <strong>${escapeHtml(d.giver)}</strong> ได้ของขวัญของ <strong>${escapeHtml(d.receiver)}</strong>`).join('<br>');
+          return;
+        }
+
+        inprog.style.display = 'block'; comp.style.display = 'none';
+        emgBox.style.display = (isAnyAdmin() && state.circularHasStarted && !completed) ? 'block' : 'none';
+
+        const path = state.circularLoopPath;
+        const idx = state.circularCurrentIdx;
+        const giver = path[idx];
+        const isMyTurn = state.deviceRole === giver.id;
+
+        document.getElementById('loop-current-player-name').textContent = giver.name;
+        document.getElementById('loop-step-info').textContent = `คิวคนที่ ${idx + 1} จาก ${path.length} คน`;
+        banner.style.background = isMyTurn ? 'rgba(16,185,129,0.16)' : 'rgba(56,189,248,0.1)';
+        setStatusTone(banner, isMyTurn ? 'status-pill-active' : 'status-pill-info');
+        banner.innerHTML = isMyTurn
+          ? `🔓 <strong>ถึงคิวมือถือของคุณ (${escapeHtml(giver.name)}) แล้ว!</strong> กดปุ่มด้านล่างเพื่อสุ่มรับของขวัญได้เลย`
+          : `⏳ <strong>รอมือถือของ ${escapeHtml(giver.name)} กดสุ่ม...</strong>`;
+
+        drawBtn.disabled = !isMyTurn;
+        drawBtn.textContent = isMyTurn ? `🎁 กดสุ่มรับของขวัญของคุณ (${giver.name})` : `⏳ รอมือถือของ ${giver.name} กดสุ่ม...`;
+        emgBtn.textContent = `⏭️ Host กดสุ่มแทนคิวที่ค้าง (${giver.name}) (กรณีฉุกเฉิน)`;
+      }
+
+      function hostProcessIncomingGiftSteps() {
+        if (!isAnyAdmin() || !state.circularHasStarted || isCircularLoopCompleted()) return false;
+        const loopId = state.circularLoopId || 'loop';
+        const stepsMap = fbMirror.circularSteps && typeof fbMirror.circularSteps === 'object' ? fbMirror.circularSteps : {};
+        if (!state.circularClaimedSteps || typeof state.circularClaimedSteps !== 'object') state.circularClaimedSteps = {};
+
+        let advanced = false;
+        while (state.circularCurrentIdx < state.circularLoopPath.length) {
+          const curIdx = state.circularCurrentIdx;
+          const expectedGiver = state.circularLoopPath[curIdx];
+          if (!expectedGiver) break;
+          const stepKey = `${loopId}_${curIdx}`;
+          const remoteStep = stepsMap[stepKey];
+          const localStep = state.circularClaimedSteps[stepKey];
+          const chosen = (remoteStep && remoteStep.giverId === expectedGiver.id)
+            ? remoteStep
+            : ((localStep && localStep.giverId === expectedGiver.id) ? localStep : null);
+          if (!chosen) break;
+
+          const receiver = state.circularLoopPath[(curIdx + 1) % state.circularLoopPath.length];
+          const recName = chosen.receiverName || (receiver ? receiver.name : '');
+          state.circularDrawnList.push({ giver: expectedGiver.name, receiver: recName });
+          state.circularClaimedSteps[stepKey] = { giverId: expectedGiver.id, receiverName: recName, doneAt: chosen.doneAt || Date.now() };
+          state.circularCurrentIdx++;
+          triggerWinnerNotification(expectedGiver.id, expectedGiver.name, `ของขวัญของ ${recName}`, 'จับสลากแลกของขวัญปีใหม่');
+          advanced = true;
+        }
+        if (advanced) { updateCircularLoopUI(); syncAdminCore('gift_loop_host_advanced'); }
+        return advanced;
+      }
+
+      function execOneClickLoopDraw() {
+        const path = state.circularLoopPath;
+        const idx = state.circularCurrentIdx;
+        if (!state.circularHasStarted || idx >= path.length) return;
+        const giver = path[idx];
+        const receiver = path[(idx + 1) % path.length];
+        const loopId = state.circularLoopId || 'loop';
+        const stepKey = `${loopId}_${idx}`;
+
+        addSeenIds(SEEN_QUEUE_KEY, [`${loopId}_${idx}_${giver.id}`]);
+        const stepPayload = {
+          loopId, stepIdx: idx, giverId: giver.id, giverName: giver.name,
+          receiverId: receiver.id, receiverName: receiver.name, doneAt: Date.now()
+        };
+        if (!state.circularClaimedSteps || typeof state.circularClaimedSteps !== 'object') state.circularClaimedSteps = {};
+        state.circularClaimedSteps[stepKey] = stepPayload;
+
+        if (isAnyAdmin()) {
+          hostProcessIncomingGiftSteps();
+          checkMyGiftQueueTurnPopup();
+        } else {
+          state.circularDrawnList.push({ giver: giver.name, receiver: receiver.name });
+          state.circularCurrentIdx++;
+          updateCircularLoopUI();
+          showWinnerModalWithItems([{
+            id: 'pa_local_' + loopId + '_' + idx,
+            targetGuestIds: [giver.id],
+            guestName: giver.name,
+            prizeName: `ของขวัญของ ${receiver.name}`,
+            source: 'จับสลากแลกของขวัญปีใหม่',
+            timestamp: new Date().toLocaleTimeString('th-TH')
+          }], true, giver.name);
+          checkMyGiftQueueTurnPopup();
+          fbWriteSubpath(`circularSteps/${encodeURIComponent(stepKey)}`, stepPayload, 'PUT');
+          broadcastLocalOnly('gift_loop_player_step');
+        }
+      }
+
+      document.getElementById('btn-loop-draw-gift').addEventListener('click', () => {
+        const giver = state.circularLoopPath[state.circularCurrentIdx];
+        if (state.circularHasStarted && !isCircularLoopCompleted() && giver && state.deviceRole === giver.id) execOneClickLoopDraw();
+      });
+      document.getElementById('btn-admin-emergency-loop').addEventListener('click', () => {
+        if (!isAnyAdmin() || !state.circularHasStarted || isCircularLoopCompleted()) return;
+        execOneClickLoopDraw();
+      });
+      document.getElementById('btn-loop-restart').addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        askSafetyConfirm('เริ่มวงจรแลกของขวัญรอบใหม่?', 'ตารางสรุปสายพานแลกของขวัญรอบปัจจุบันจะถูกรีเซ็ต', () => {
+          resetCircularLoop(); updateCircularLoopUI(); syncAdminCore('gift_loop_reset');
+        });
+      });
+
+      /* === PART 6: ATOMIC FIREBASE SYNC + BROADCASTCHANNEL === */
+      let syncChannel = null;
+      let firebaseConfig = { dbUrl: 'https://spdnewyear-default-rtdb.asia-southeast1.firebasedatabase.app', roomId: 'spdnewyear' };
+      let fbEventSource = null;
+      let fbPollTimer = null;
+      let fbInitialLoaded = false;
+      const fbMirror = { guests: {}, circularSteps: {}, core: null };
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('db')) {
+          firebaseConfig.dbUrl = params.get('db').replace(/\/+$/, '');
+          firebaseConfig.roomId = (params.get('room') || 'happynewyear2569').replace(/[^a-zA-Z0-9_-]/g, '');
+        } else {
+          const savedFb = localStorage.getItem(FB_CONFIG_KEY);
+          if (savedFb) firebaseConfig = JSON.parse(savedFb);
+        }
+      } catch (e) {}
+
+      function getFirebaseRootUrl() {
+        return firebaseConfig.dbUrl
+          ? `${firebaseConfig.dbUrl.replace(/\/+$/, '')}/party_rooms/${firebaseConfig.roomId || 'happynewyear2569'}`
+          : null;
+      }
+
+      function fbWriteSubpath(subPath, dataObj, method, keepalive) {
+        applyFbPathChange(fbMirror, '/' + subPath, method === 'DELETE' ? null : dataObj, false);
+        const root = getFirebaseRootUrl();
+        if (!root) return Promise.resolve();
+        const url = `${root}/${subPath}.json`;
+        const opts = { method: method || 'PUT', keepalive: Boolean(keepalive) };
+        if (method !== 'DELETE') {
+          opts.headers = { 'Content-Type': 'application/json' };
+          opts.body = JSON.stringify(dataObj);
+        }
+        return fetch(url, opts).catch(() => {});
+      }
+
+      function buildCoreStateObject() {
+        return {
+          adminPassword: state.adminPassword,
+          prizes: state.prizes,
+          hadConfiguredPrizes: state.hadConfiguredPrizes,
+          selectedPrize: state.selectedPrize,
+          luckyDrawExclusions: state.luckyDrawExclusions,
+          wheelManualExclusions: state.wheelManualExclusions,
+          giftExchangeExclusions: state.giftExchangeExclusions,
+          wheelStage: state.wheelStage,
+          circularClaimedSteps: state.circularClaimedSteps || {},
+          winners: state.winners,
+          prizeAlerts: state.prizeAlerts,
+          winnersClearedAt: Number(state.winnersClearedAt) || 0,
+          giftClearedAt: Number(state.giftClearedAt) || 0,
+          circularLoop: {
+            loopId: state.circularLoopId,
+            path: state.circularLoopPath,
+            currentIdx: state.circularCurrentIdx,
+            drawnList: state.circularDrawnList,
+            hasStarted: state.circularHasStarted
+          }
+        };
+      }
+
+      function fbPushCoreState() {
+        const coreObj = buildCoreStateObject();
+        fbMirror.core = coreObj;
+        fbWriteSubpath('core', coreObj, 'PUT');
+      }
+
+      function syncAdminCore(reason) {
+        fbPushCoreState();
+        broadcastLocalOnly(reason);
+      }
+
+      function applyFbPathChange(target, relPath, val, isPatch) {
+        const parts = String(relPath || '/').split('/').filter(Boolean);
+        if (parts.length === 0) {
+          if (isPatch && val && typeof val === 'object') {
+            Object.keys(val).forEach(k => { target[k] = val[k]; });
+          } else {
+            const src = val && typeof val === 'object' ? val : {};
+            target.guests = src.guests && typeof src.guests === 'object' ? src.guests : {};
+            target.circularSteps = src.circularSteps && typeof src.circularSteps === 'object' ? src.circularSteps : {};
+            target.core = src.core || null;
+          }
+          return;
+        }
+        let cur = target;
+        for (let i = 0; i < parts.length - 1; i++) {
+          const p = parts[i];
+          if (!cur[p] || typeof cur[p] !== 'object') cur[p] = {};
+          cur = cur[p];
+        }
+        const leaf = parts[parts.length - 1];
+        if (val === null) delete cur[leaf];
+        else if (isPatch && val && typeof val === 'object' && cur[leaf] && typeof cur[leaf] === 'object') Object.assign(cur[leaf], val);
+        else cur[leaf] = val;
+      }
+
+      function syncStateFromFbMirror() {
+        const gMap = fbMirror.guests && typeof fbMirror.guests === 'object' ? fbMirror.guests : {};
+        state.guests = Object.values(gMap)
+          .filter(g => g && g.id && g.name)
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+        const c = fbMirror.core;
+        if (c && typeof c === 'object') {
+          if (typeof c.adminPassword === 'string' && c.adminPassword) state.adminPassword = c.adminPassword;
+          state.prizes = Array.isArray(c.prizes) ? c.prizes : [];
+          state.hadConfiguredPrizes = Boolean(c.hadConfiguredPrizes);
+          state.selectedPrize = typeof c.selectedPrize === 'string' ? c.selectedPrize : '';
+          state.luckyDrawExclusions = Array.isArray(c.luckyDrawExclusions) ? c.luckyDrawExclusions : [];
+          state.wheelManualExclusions = Array.isArray(c.wheelManualExclusions) ? c.wheelManualExclusions : [];
+          state.giftExchangeExclusions = Array.isArray(c.giftExchangeExclusions) ? c.giftExchangeExclusions : [];
+          if (c.wheelStage && typeof c.wheelStage === 'object') state.wheelStage = c.wheelStage;
+          if (c.circularClaimedSteps && typeof c.circularClaimedSteps === 'object') state.circularClaimedSteps = c.circularClaimedSteps;
+          state.winners = Array.isArray(c.winners) ? c.winners : [];
+          state.winnersClearedAt = Math.max(Number(state.winnersClearedAt) || 0, Number(c.winnersClearedAt) || 0);
+          state.giftClearedAt = Math.max(Number(state.giftClearedAt) || 0, Number(c.giftClearedAt) || 0);
+          state.prizeAlerts = Array.isArray(c.prizeAlerts) ? c.prizeAlerts : [];
+          if (c.circularLoop && typeof c.circularLoop === 'object') {
+            state.circularLoopId = c.circularLoop.loopId || '';
+            state.circularLoopPath = Array.isArray(c.circularLoop.path) ? c.circularLoop.path : [];
+            state.circularCurrentIdx = Number(c.circularLoop.currentIdx) || 0;
+            state.circularDrawnList = Array.isArray(c.circularLoop.drawnList) ? c.circularLoop.drawnList : [];
+            state.circularHasStarted = Boolean(c.circularLoop.hasStarted);
+            hostProcessIncomingGiftSteps();
+          }
+        }
+        renderAll();
+        checkPendingWinnerPopups();
+        checkMyGiftQueueTurnPopup();
+      }
+
+      function fetchFirebaseRoomOnce() {
+        const root = getFirebaseRootUrl();
+        if (!root) return Promise.resolve();
+        return fetch(`${root}.json`).then(r => r.json()).then(data => {
+          fbInitialLoaded = true;
+          applyFbPathChange(fbMirror, '/', data, false);
+          syncStateFromFbMirror();
+        }).catch(() => {});
+      }
+
+      function startFirebaseStream() {
+        if (fbEventSource) { fbEventSource.close(); fbEventSource = null; }
+        if (fbPollTimer) { clearInterval(fbPollTimer); fbPollTimer = null; }
+        const root = getFirebaseRootUrl();
+        const fbBtn = document.getElementById('tb-firebase-btn');
+        if (!root) {
+          if (fbBtn) { fbBtn.textContent = '☁️ Firebase'; fbBtn.classList.remove('green-status'); }
+          return;
+        }
+        if (fbBtn) { fbBtn.textContent = '☁️ Online'; fbBtn.classList.add('green-status'); }
+
+        fetchFirebaseRoomOnce();
+        if (typeof EventSource !== 'undefined') {
+          try {
+            fbEventSource = new EventSource(`${root}.json`);
+            fbEventSource.addEventListener('put', (e) => {
+              try {
+                const msg = JSON.parse(e.data);
+                fbInitialLoaded = true;
+                applyFbPathChange(fbMirror, msg.path || '/', msg.data, false);
+                syncStateFromFbMirror();
+              } catch (err) {}
+            });
+            fbEventSource.addEventListener('patch', (e) => {
+              try {
+                const msg = JSON.parse(e.data);
+                fbInitialLoaded = true;
+                applyFbPathChange(fbMirror, msg.path || '/', msg.data, true);
+                syncStateFromFbMirror();
+              } catch (err) {}
+            });
+          } catch (e) {}
+        }
+        fbPollTimer = setInterval(fetchFirebaseRoomOnce, 5000);
+      }
+
+      // Firebase Config Modal
+      const fbModal = document.getElementById('firebase-config-modal');
+      const fbStatusEl = document.getElementById('firebase-config-status');
+      document.getElementById('tb-firebase-btn').addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        document.getElementById('firebase-db-url-input').value = firebaseConfig.dbUrl || '';
+        document.getElementById('firebase-room-id-input').value = firebaseConfig.roomId || 'happynewyear2569';
+        fbStatusEl.style.display = 'none';
+        fbModal.classList.add('open');
+      });
+      document.getElementById('btn-close-firebase-modal').addEventListener('click', () => fbModal.classList.remove('open'));
+      document.getElementById('btn-copy-firebase-rules').addEventListener('click', async () => {
+        const rulesTxt = document.getElementById('firebase-rules-code').textContent;
+        try { if (navigator.clipboard) await navigator.clipboard.writeText(rulesTxt); } catch (e) {}
+        document.getElementById('copy-rules-feedback').style.display = 'block';
+      });
+      document.getElementById('btn-disconnect-firebase').addEventListener('click', () => {
+        firebaseConfig = { dbUrl: '', roomId: 'happynewyear2569' };
+        try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {}
+        startFirebaseStream();
+        fbStatusEl.textContent = 'ตัดการเชื่อมต่อ Firebase แล้ว (ใช้งานโหมดออฟไลน์/เบราว์เซอร์เดียวกัน)';
+        fbStatusEl.style.display = 'block';
+      });
+      document.getElementById('btn-save-firebase-config').addEventListener('click', async () => {
+        const url = document.getElementById('firebase-db-url-input').value.trim().replace(/\/+$/, '');
+        const room = document.getElementById('firebase-room-id-input').value.trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'happynewyear2569';
+        if (!url.startsWith('https://')) {
+          fbStatusEl.textContent = '❌ URL ต้องขึ้นต้นด้วย https://';
+          fbStatusEl.style.color = '#fca5a5';
+          fbStatusEl.style.display = 'block';
+          return;
+        }
+        firebaseConfig = { dbUrl: url, roomId: room };
+        try { localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(firebaseConfig)); } catch (e) {}
+        fbStatusEl.textContent = '⏳ กำลังทดสอบเชื่อมต่อ Firebase...';
+        fbStatusEl.style.color = '#fde68a';
+        fbStatusEl.style.display = 'block';
+        try {
+          const res = await fetch(`${getFirebaseRootUrl()}.json`);
+          if (res.status === 401 || res.status === 403) {
+            fbStatusEl.textContent = '❌ ติดสิทธิ์ Firebase Rules (401/403) — กรุณาตั้ง ".read": true, ".write": true ในแท็บ Rules';
+            fbStatusEl.style.color = '#fca5a5';
+            return;
+          }
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          fbStatusEl.textContent = '✅ เชื่อมต่อ Firebase สำเร็จแล้ว!';
+          fbStatusEl.style.color = '#a7f3d0';
+          startFirebaseStream();
+        } catch (err) {
+          fbStatusEl.textContent = '❌ เชื่อมต่อไม่สำเร็จ: ตรวจสอบ URL และอินเทอร์เน็ต';
+          fbStatusEl.style.color = '#fca5a5';
+        }
+      });
+
+      function broadcastLocalOnly(reason) {
+        const payload = {
+          type: 'STATE_SYNC',
+          reason: reason || '',
+          ts: Date.now(),
+          guests: state.guests,
+          core: buildCoreStateObject()
+        };
+        try { localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
+        try { if (syncChannel) syncChannel.postMessage(payload); } catch (e) {}
+      }
+
+      if (typeof BroadcastChannel !== 'undefined') {
+        try {
+          syncChannel = new BroadcastChannel('happynewyear_party_v6');
+          syncChannel.onmessage = (e) => {
+            const msg = e.data;
+            if (!msg) return;
+            if (msg.type === 'GUEST_LEAVE' && msg.guestId) {
+              purgeGuestDataById(msg.guestId, false);
+              renderAll();
+              return;
+            }
+            if (msg.type === 'STATE_SYNC' && !getFirebaseRootUrl()) {
+              if (Array.isArray(msg.guests)) state.guests = msg.guests;
+              if (msg.core) {
+                fbMirror.core = msg.core;
+                fbMirror.guests = Object.fromEntries((state.guests || []).map(g => [g.id, g]));
+                syncStateFromFbMirror();
+              }
+            }
+          };
+        } catch (e) {}
+      }
+
+      function renderAll() {
+        renderGuests();
+        renderWinners();
+        if (state.activeModule === 'luckydraw') { renderPrizes(); syncWheelStageUI(); drawLuckyWheel(); }
+        if (state.activeModule === 'giftdraw') updateCircularLoopUI();
+      }
+
+      // Initialize
+      renderAll();
+      startFirebaseStream();
+      if (mySessionGuestId) {
+        setTimeout(() => {
+          if (state.guests.some(g => g.id === mySessionGuestId)) {
+            state.deviceRole = mySessionGuestId;
+            document.getElementById('gatekeeper-screen').style.display = 'none';
+            document.getElementById('party-lobby-screen').style.display = 'block';
+            renderAll();
+            checkPendingWinnerPopups();
+            checkMyGiftQueueTurnPopup();
+          }
+        }, 600);
+      }
+    })();
+  </script>
+</body>
+</html>
