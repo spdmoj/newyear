@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
-  <title>Mobile Party Webapp — ฉลองปีใหม่ I Love My (Dream) Job</title>
+  <title>Party Lucky Draw &amp; Gift Exchange</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -552,7 +552,7 @@
         </div>
         <div>
           <label class="field-label" for="firebase-room-id-input">ชื่อห้องกิจกรรม (Room ID)</label>
-          <input type="text" id="firebase-room-id-input" class="input" value="happynewyear2569">
+          <input type="text" id="firebase-room-id-input" class="input" value="spdnewyear">
         </div>
         <div style="background: rgba(15, 23, 42, 0.95); border: 1px dashed #10b981; border-radius: 10px; padding: 10px 12px; font-size: 11px; color: #cbd5e1; margin-top: 4px;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
@@ -610,7 +610,7 @@
         <button id="tb-fullscreen-btn" class="toolbar-btn" type="button" title="สลับโหมดเต็มจอ">⛶<span class="tb-label-text"> เต็มจอ</span></button>
         <button id="tb-enter-admin-top-btn" class="toolbar-btn orange-status" type="button">👑 Host</button>
         <button id="tb-line-export-btn" class="toolbar-btn green-status admin-only-control" type="button" style="display: none;">📋 สรุปส่ง LINE</button>
-        <button id="tb-preview-celebrate-btn" class="toolbar-btn admin-only-control" type="button" style="display: none;" title="พรีวิวหน้าจอป้ายฉลองปีใหม่เมื่อเวลานับถอยหลังสิ้นสุดลง">👁️ พรีวิวจบ Countdown</button>
+        <button id="tb-preview-celebrate-btn" class="toolbar-btn admin-only-control" type="button" style="display: none;" title="พรีวิวหน้าจอป้ายฉลองเมื่อเวลานับถอยหลังสิ้นสุดลง">👁️ พรีวิวจบ Countdown</button>
         <button id="tb-firebase-btn" class="toolbar-btn admin-only-control" type="button" style="display: none;">☁️ Firebase</button>
         <button id="tb-change-pw-btn" class="toolbar-btn admin-only-control" type="button" style="display: none;">🔑 รหัส</button>
       </div>
@@ -622,11 +622,11 @@
     <section class="hero-countdown" id="hero-countdown-section">
       <div class="interactive-fireworks-container" id="fireworks-tap-zone" title="แตะหน้าจอจุดพลุได้ทุกเมื่อ!"></div>
       <div style="position: relative; z-index: 10; pointer-events: none; width: 100%;">
-        <div class="announcement-banner" id="banner-announcement">✨ 🎆 นับถอยหลังงานปีใหม่ I Love My (Dream) Job! 🎆 ✨</div>
+        <div class="announcement-banner" id="banner-announcement">✨ 🎆 ยินดีต้อนรับสู่งานปาร์ตี้ 🎆 ✨</div>
         <h2 class="countdown-title-label" id="countdown-title-label">นับถอยหลัง</h2>
-        <h1 class="grand-countdown-title" id="grand-countdown-title">"ฉลองปีใหม่ <span>I Love My (Dream) Job</span>"</h1>
+        <h1 class="grand-countdown-title" id="grand-countdown-title"><span>Lucky Draw &amp; Gift Exchange</span></h1>
         <div id="hero-preview-mode-tag" style="display: none; margin-top: 10px; font-size: 11px; color: #fde68a; opacity: 0.85;">👁️ โหมดพรีวิวหน้าจอเมื่อนับถอยหลังสิ้นสุด (กดปุ่มด้านบนอีกครั้งเพื่อกลับสู่นับถอยหลังปกติ)</div>
-        <p class="grand-countdown-subtitle" id="grand-countdown-subtitle">วันที่ <strong>18 ธันวาคม 2569 (18/12/69) เวลา 18.00 น.</strong> — แตะป้ายนี้จุดพลุได้ทุกเมื่อ!</p>
+        <p class="grand-countdown-subtitle" id="grand-countdown-subtitle">แตะป้ายนี้จุดพลุได้ทุกเมื่อ!</p>
         <div class="countdown-timer-group" id="countdown-timer-group">
           <div class="timer-circle-card"><span class="value" id="timer-days">00</span><span class="label">วัน</span></div>
           <div class="timer-circle-card"><span class="value" id="timer-hours">00</span><span class="label">ชม.</span></div>
@@ -646,14 +646,20 @@
         <div class="gatekeeper-panel">
           <div>
             <span class="slot-prize-badge">สำหรับผู้เข้าร่วมงาน (1 เครื่อง ต่อ 1 ชื่อ)</span>
-            <h2 style="font-size: 19px; font-weight: 800; color: #fff; margin: 6px 0 8px;">🙋 ลงชื่อเข้างานปาร์ตี้ปีใหม่</h2>
+            <h2 style="font-size: 19px; font-weight: 800; color: #fff; margin: 6px 0 8px;">🙋 ลงชื่อเข้างานปาร์ตี้</h2>
             <p style="font-size: 12px; color: var(--muted); margin: 0 0 14px;">
               จำชื่อไว้ตลอดไป <strong>จนกว่าจะกดออกเอง หรือ Host กดลบออก</strong> สามารถล็อกหน้าจอหรือสลับแอปไปถ่ายรูปได้โดยชื่อไม่หลุด หากได้รับรางวัลหรือถึงคิวแลกของขวัญ ป๊อปอัพจะเด้งแจ้งเตือนทันทีเมื่อเปิดจอกลับมา
             </p>
             <div id="gatekeeper-checkin-form">
-              <label class="field-label" for="gatekeeper-guest-name-input">ชื่อ หรือฉายาของคุณ</label>
-              <input type="text" id="gatekeeper-guest-name-input" class="input" maxlength="40" placeholder="กรอกชื่อ หรือฉายาของคุณ...">
-              <p id="gatekeeper-error-text" class="error-msg">กรุณาระบุชื่อ หรือฉายาของคุณ</p>
+              <label class="field-label" for="gatekeeper-guest-name-input">ชื่อเล่น และ กลุ่ม เช่น ฝ้าย/ติดตาม</label>
+              <input type="text" id="gatekeeper-guest-name-input" class="input" maxlength="40" placeholder="ชื่อเล่น และ กลุ่ม เช่น ฝ้าย/ติดตาม">
+              <div style="margin: 10px 0 4px;">
+                <label class="checkbox-label" style="font-size: 13px; color: var(--ink); background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); padding: 10px 12px; border-radius: 10px; width: 100%;">
+                  <input type="checkbox" id="gatekeeper-gift-optin" checked>
+                  <span>🎁 <strong>ฉันนำของขวัญมาร่วมจับสลากแลกของขวัญ</strong></span>
+                </label>
+              </div>
+              <p id="gatekeeper-error-text" class="error-msg">กรุณาระบุชื่อเล่น และ กลุ่ม เช่น ฝ้าย/ติดตาม</p>
               <button id="btn-gatekeeper-submit" type="button" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
                 🎟️ ลงชื่อเข้างานด้วยมือถือเครื่องนี้ ➔
               </button>
@@ -791,6 +797,12 @@
             </p>
 
             <div id="gift-loop-setup-view">
+              <!-- Participant Self Toggle Box (Shown before game starts) -->
+              <div class="participant-only-control" id="participant-gift-toggle-box" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); padding: 12px; border-radius: 12px; margin-bottom: 12px; display: none; text-align: center;">
+                <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px;" id="my-gift-status-label">สถานะของคุณ: -</div>
+                <button type="button" class="btn btn-secondary" id="btn-self-toggle-gift" style="width: 100%; min-height: 38px; font-size: 13px;">สลับสถานะร่วมแลกของขวัญ</button>
+              </div>
+
               <div class="admin-only-control" id="gift-exclusion-panel" style="background: #0b1222; border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 12px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
                   <span style="font-size: 11px; font-weight: 700; color: #fde68a;">🚫 ยกเว้นผู้ไม่แลกของขวัญ (ไม่กระทบรายชื่อห้องและวงล้อ):</span>
@@ -1282,7 +1294,7 @@
 
       function buildPartySummaryText() {
         const lines = [];
-        lines.push('🎉 สรุปผลงานปาร์ตี้ฉลองปีใหม่ "I Love My (Dream) Job" 🎉');
+        lines.push('🎉 สรุปผลการจับรางวัลและแลกของขวัญ 🎉');
         lines.push(`👥 ผู้ลงชื่อเข้าร่วมทั้งหมด: ${state.guests.length} คน`);
         lines.push('');
 
@@ -1524,7 +1536,7 @@
 
         const name = guestInput.value.replace(/\s+/g, ' ').trim();
         if (!name) {
-          guestError.textContent = 'กรุณาระบุชื่อ หรือฉายาของคุณ';
+          guestError.textContent = 'กรุณาระบุชื่อเล่น และ กลุ่ม เช่น ฝ้าย/ติดตาม';
           guestError.classList.add('visible');
           return;
         }
@@ -1536,7 +1548,7 @@
           const matchedGuest = state.guests.find(g => g.name.toLowerCase() === name.toLowerCase());
           const recoverBox = document.getElementById('gatekeeper-recover-box');
           if (matchedGuest) {
-            guestError.textContent = '❌ ชื่อหรือฉายานี้มีอยู่ในห้องแล้ว (หากเป็นเครื่องเดิมที่หลุด กดปุ่มกู้คืนด้านล่างได้เลย)';
+            guestError.textContent = '❌ ชื่อนี้มีอยู่ในห้องแล้ว (หากเป็นเครื่องเดิมที่หลุด กดปุ่มกู้คืนด้านล่างได้เลย)';
             guestError.classList.add('visible');
             if (recoverBox) {
               document.getElementById('recover-guest-name').textContent = matchedGuest.name;
@@ -1548,7 +1560,9 @@
           if (recoverBox) { recoverBox.style.display = 'none'; delete recoverBox.dataset.guestId; }
           guestError.classList.remove('visible');
           const newId = 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-          const guestObj = { id: newId, name, order: Date.now(), isIdle: false };
+          const giftOptInEl = document.getElementById('gatekeeper-gift-optin');
+          const wantsGift = giftOptInEl ? giftOptInEl.checked : true;
+          const guestObj = { id: newId, name, order: Date.now(), isIdle: false, joinGift: wantsGift };
           state.guests.push(guestObj);
           setMySessionGuest(newId);
           state.adminLevel = 'none';
@@ -1768,7 +1782,9 @@
             card.className = 'guest-avatar-card' + (state.deviceRole === g.id ? ' is-me' : '') + (g.isIdle ? ' is-grace' : '');
             const del = isAdmin ? `<button type="button" class="btn btn-ghost-danger" style="position:absolute;top:4px;right:4px;min-height:22px;padding:2px 6px;font-size:10px;" onclick="removeGuest('${escapeHtml(g.id)}')">ลบ</button>` : '';
             const statusTxt = g.isIdle ? ' • 💤 พักจอ' : ' • 🟢';
-            card.innerHTML = `${del}<div style="font-size:20px;margin-top:2px;">${icons[idx % icons.length]}</div><div class="guest-avatar-name">${escapeHtml(g.name)}</div><div class="guest-badge">#${idx + 1}${state.deviceRole === g.id ? ' • คุณ' : statusTxt}</div>`;
+            const isGiftOut = (g.joinGift === false) || (Array.isArray(state.giftExchangeExclusions) && state.giftExchangeExclusions.includes(g.id));
+            const giftTag = isGiftOut ? ' • 🚫 งดแลก' : ' • 🎁 แลก';
+            card.innerHTML = `${del}<div style="font-size:20px;margin-top:2px;">${icons[idx % icons.length]}</div><div class="guest-avatar-name">${escapeHtml(g.name)}</div><div class="guest-badge">#${idx + 1}${state.deviceRole === g.id ? ' • คุณ' : statusTxt}${giftTag}</div>`;
             grid.appendChild(card);
           });
         }
@@ -1985,7 +2001,7 @@
           wrap.classList.remove('rolling'); wrap.classList.add('winner');
           txt.style.color = ''; txt.classList.add('is-winner-text');
           txt.textContent = `🎊 ${ws.winnerName} 🎊`;
-          hint.innerHTML = `ยินดีด้วย! ได้รับรางวัล <strong style="color:var(--brand);">${escapeHtml(ws.prizeName || 'รางวัลผู้โชคดีประจำปีใหม่')}</strong>`;
+          hint.innerHTML = `ยินดีด้วย! ได้รับรางวัล <strong style="color:var(--brand);">${escapeHtml(ws.prizeName || 'รางวัลผู้โชคดี')}</strong>`;
         } else if (ws.status !== 'spinning') {
           wrap.classList.remove('rolling', 'winner');
           txt.classList.remove('is-winner-text'); txt.style.color = 'var(--brand)';
@@ -2033,7 +2049,7 @@
         wrap.classList.remove('winner'); wrap.classList.add('rolling');
         txt.classList.remove('is-winner-text'); txt.style.color = 'var(--brand)';
         txt.textContent = '🎡 วงล้อกำลังหมุน...';
-        hint.textContent = `กำลังสุ่มผู้โชคดีรับรางวัล: ${wsSnapshot.prizeName || 'รางวัลผู้โชคดีประจำปีใหม่'}`;
+        hint.textContent = `กำลังสุ่มผู้โชคดีรับรางวัล: ${wsSnapshot.prizeName || 'รางวัลผู้โชคดี'}`;
 
         const startAngle = wheelAngle;
         const targetAngle = typeof wsSnapshot.finalAngle === 'number' && wsSnapshot.finalAngle > startAngle ? wsSnapshot.finalAngle : startAngle + Math.PI * 10;
@@ -2066,7 +2082,7 @@
         let norm = (1.5 * Math.PI - finalAngle) % (Math.PI * 2);
         if (norm < 0) norm += Math.PI * 2;
         const winner = pool[Math.floor(norm / slice) % N];
-        const prize = state.selectedPrize || 'รางวัลผู้โชคดีประจำปีใหม่';
+        const prize = state.selectedPrize || 'รางวัลผู้โชคดี';
         state.wheelStage = {
           spinId: 'sp_' + Date.now(),
           status: 'spinning',
@@ -2156,17 +2172,48 @@
 
       function getActiveGiftExchangePool() {
         const exList = Array.isArray(state.giftExchangeExclusions) ? state.giftExchangeExclusions : [];
-        return state.guests.filter(g => !exList.includes(g.id));
+        return state.guests.filter(g => {
+          if (g.joinGift === false) return false;
+          return !exList.includes(g.id);
+        });
       }
 
       function renderGiftExclusionChips() {
         const box = document.getElementById('gift-exclusion-chips-container');
         const eligEl = document.getElementById('gift-eligible-count');
         const exPanel = document.getElementById('gift-exclusion-panel');
+        const selfToggleBox = document.getElementById('participant-gift-toggle-box');
+        const selfStatusLbl = document.getElementById('my-gift-status-label');
+        const selfToggleBtn = document.getElementById('btn-self-toggle-gift');
+
         const exList = Array.isArray(state.giftExchangeExclusions) ? state.giftExchangeExclusions : [];
         const pool = getActiveGiftExchangePool();
         if (eligEl) eligEl.textContent = String(pool.length);
         if (exPanel) exPanel.style.display = (isAnyAdmin() && !state.circularHasStarted) ? '' : 'none';
+
+        if (selfToggleBox) {
+          const isParticipant = !isAnyAdmin() && state.deviceRole && state.deviceRole !== 'guest_unselected';
+          if (isParticipant && !state.circularHasStarted) {
+            const me = state.guests.find(g => g.id === state.deviceRole);
+            if (me) {
+              const amOut = (me.joinGift === false) || exList.includes(me.id);
+              selfToggleBox.style.display = 'block';
+              if (selfStatusLbl) {
+                selfStatusLbl.innerHTML = amOut
+                  ? 'สถานะของคุณ: <span style="color: var(--danger);">🚫 งดแลกของขวัญ</span>'
+                  : 'สถานะของคุณ: <span style="color: var(--success);">✅ ร่วมจับสลากแลกของขวัญ</span>';
+              }
+              if (selfToggleBtn) {
+                selfToggleBtn.textContent = amOut ? '🎁 เปลี่ยนเป็น "ร่วมแลกของขวัญ"' : '🚫 เปลี่ยนเป็น "งดแลกของขวัญ"';
+              }
+            } else {
+              selfToggleBox.style.display = 'none';
+            }
+          } else {
+            selfToggleBox.style.display = 'none';
+          }
+        }
+
         if (!box) return;
         box.innerHTML = '';
         if (!state.guests.length) {
@@ -2174,7 +2221,7 @@
           return;
         }
         state.guests.forEach(g => {
-          const isOptOut = exList.includes(g.id);
+          const isOptOut = (g.joinGift === false) || exList.includes(g.id);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'wheel-exclude-chip' + (isOptOut ? ' is-excluded' : '');
@@ -2184,21 +2231,50 @@
         });
       }
 
+      document.getElementById('btn-self-toggle-gift')?.addEventListener('click', () => {
+        if (!isAnyAdmin() && state.deviceRole && state.deviceRole !== 'guest_unselected') {
+          window.toggleGiftExcludeGuest(state.deviceRole);
+        }
+      });
+
       window.toggleGiftExcludeGuest = function(guestId) {
-        if (!isAnyAdmin() || state.circularHasStarted) return;
+        if (state.circularHasStarted) return;
+        const isOwner = state.deviceRole === guestId;
+        if (!isAnyAdmin() && !isOwner) return;
+
+        const target = state.guests.find(g => g.id === guestId);
+        if (!target) return;
+
         if (!Array.isArray(state.giftExchangeExclusions)) state.giftExchangeExclusions = [];
-        const idx = state.giftExchangeExclusions.indexOf(guestId);
-        if (idx !== -1) state.giftExchangeExclusions.splice(idx, 1);
-        else state.giftExchangeExclusions.push(guestId);
+        const currentlyOut = (target.joinGift === false) || state.giftExchangeExclusions.includes(guestId);
+
+        if (currentlyOut) {
+          target.joinGift = true;
+          state.giftExchangeExclusions = state.giftExchangeExclusions.filter(id => id !== guestId);
+        } else {
+          target.joinGift = false;
+          if (!state.giftExchangeExclusions.includes(guestId)) state.giftExchangeExclusions.push(guestId);
+        }
+
         triggerHapticVibration(35);
+        fbWriteSubpath(`guests/${encodeURIComponent(guestId)}`, target, 'PUT');
+        renderGuests();
         renderGiftExclusionChips();
-        syncAdminCore('gift_exclude_toggled');
+        if (isAnyAdmin()) syncAdminCore('gift_exclude_toggled');
+        else broadcastLocalOnly('gift_exclude_self_toggled');
       };
 
       document.getElementById('btn-gift-include-all')?.addEventListener('click', () => {
         if (!isAnyAdmin() || state.circularHasStarted) return;
         state.giftExchangeExclusions = [];
+        state.guests.forEach(g => {
+          if (g.joinGift === false) {
+            g.joinGift = true;
+            fbWriteSubpath(`guests/${encodeURIComponent(g.id)}`, g, 'PUT');
+          }
+        });
         triggerHapticVibration(30);
+        renderGuests();
         renderGiftExclusionChips();
         syncAdminCore('gift_exclude_cleared');
       });
@@ -2206,7 +2282,14 @@
       document.getElementById('btn-gift-exclude-all')?.addEventListener('click', () => {
         if (!isAnyAdmin() || state.circularHasStarted) return;
         state.giftExchangeExclusions = state.guests.map(g => g.id);
+        state.guests.forEach(g => {
+          if (g.joinGift !== false) {
+            g.joinGift = false;
+            fbWriteSubpath(`guests/${encodeURIComponent(g.id)}`, g, 'PUT');
+          }
+        });
         triggerHapticVibration(30);
+        renderGuests();
         renderGiftExclusionChips();
         syncAdminCore('gift_exclude_all');
       });
@@ -2328,7 +2411,7 @@
           state.circularDrawnList.push({ giver: expectedGiver.name, receiver: recName });
           state.circularClaimedSteps[stepKey] = { giverId: expectedGiver.id, receiverName: recName, doneAt: chosen.doneAt || Date.now() };
           state.circularCurrentIdx++;
-          triggerWinnerNotification(expectedGiver.id, expectedGiver.name, `ของขวัญของ ${recName}`, 'จับสลากแลกของขวัญปีใหม่');
+          triggerWinnerNotification(expectedGiver.id, expectedGiver.name, `ของขวัญของ ${recName}`, 'จับสลากแลกของขวัญ');
           advanced = true;
         }
         if (advanced) { updateCircularLoopUI(); syncAdminCore('gift_loop_host_advanced'); }
@@ -2364,7 +2447,7 @@
             targetGuestIds: [giver.id],
             guestName: giver.name,
             prizeName: `ของขวัญของ ${receiver.name}`,
-            source: 'จับสลากแลกของขวัญปีใหม่',
+            source: 'จับสลากแลกของขวัญ',
             timestamp: new Date().toLocaleTimeString('th-TH')
           }], true, giver.name);
           checkMyGiftQueueTurnPopup();
@@ -2400,7 +2483,7 @@
         const params = new URLSearchParams(window.location.search);
         if (params.get('db')) {
           firebaseConfig.dbUrl = params.get('db').replace(/\/+$/, '');
-          firebaseConfig.roomId = (params.get('room') || 'happynewyear2569').replace(/[^a-zA-Z0-9_-]/g, '');
+          firebaseConfig.roomId = (params.get('room') || 'spdnewyear').replace(/[^a-zA-Z0-9_-]/g, '');
         } else {
           const savedFb = localStorage.getItem(FB_CONFIG_KEY);
           if (savedFb) firebaseConfig = JSON.parse(savedFb);
@@ -2409,7 +2492,7 @@
 
       function getFirebaseRootUrl() {
         return firebaseConfig.dbUrl
-          ? `${firebaseConfig.dbUrl.replace(/\/+$/, '')}/party_rooms/${firebaseConfig.roomId || 'happynewyear2569'}`
+          ? `${firebaseConfig.dbUrl.replace(/\/+$/, '')}/party_rooms/${firebaseConfig.roomId || 'spdnewyear'}`
           : null;
       }
 
@@ -2574,7 +2657,7 @@
       document.getElementById('tb-firebase-btn').addEventListener('click', () => {
         if (!isAnyAdmin()) return;
         document.getElementById('firebase-db-url-input').value = firebaseConfig.dbUrl || '';
-        document.getElementById('firebase-room-id-input').value = firebaseConfig.roomId || 'happynewyear2569';
+        document.getElementById('firebase-room-id-input').value = firebaseConfig.roomId || 'spdnewyear';
         fbStatusEl.style.display = 'none';
         fbModal.classList.add('open');
       });
@@ -2585,7 +2668,7 @@
         document.getElementById('copy-rules-feedback').style.display = 'block';
       });
       document.getElementById('btn-disconnect-firebase').addEventListener('click', () => {
-        firebaseConfig = { dbUrl: '', roomId: 'happynewyear2569' };
+        firebaseConfig = { dbUrl: '', roomId: 'spdnewyear' };
         try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {}
         startFirebaseStream();
         fbStatusEl.textContent = 'ตัดการเชื่อมต่อ Firebase แล้ว (ใช้งานโหมดออฟไลน์/เบราว์เซอร์เดียวกัน)';
@@ -2593,7 +2676,7 @@
       });
       document.getElementById('btn-save-firebase-config').addEventListener('click', async () => {
         const url = document.getElementById('firebase-db-url-input').value.trim().replace(/\/+$/, '');
-        const room = document.getElementById('firebase-room-id-input').value.trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'happynewyear2569';
+        const room = document.getElementById('firebase-room-id-input').value.trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'spdnewyear';
         if (!url.startsWith('https://')) {
           fbStatusEl.textContent = '❌ URL ต้องขึ้นต้นด้วย https://';
           fbStatusEl.style.color = '#fca5a5';
