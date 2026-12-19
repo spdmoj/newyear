@@ -472,6 +472,101 @@
     #gift-loop-complete-summary strong { color: #fde68a; }
     body.light-mode #gift-loop-complete-summary { color: #0f172a !important; background: #f8fafc !important; border-color: #cbd5e1 !important; }
     body.light-mode #gift-loop-complete-summary strong { color: #b45309 !important; }
+    /* === GIFT EXCHANGE MODE SWITCHER, INSTANT REVEAL & MULTI-LANE === */
+    .gift-mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .gift-mode-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .gift-mode-btn.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: #fde68a;
+    }
+    .mystery-gift-box {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.18), rgba(236, 72, 153, 0.16));
+      border: 2px dashed var(--brand);
+      border-radius: 16px;
+      padding: 26px 16px;
+      margin: 12px auto;
+      max-width: 420px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .mystery-gift-box:active { transform: scale(0.97); }
+    .mystery-gift-box.opened {
+      background: rgba(16, 185, 129, 0.14);
+      border-style: solid;
+      border-color: var(--success);
+      cursor: default;
+    }
+    .instant-progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .instant-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), var(--success));
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+    .multi-lanes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+      text-align: left;
+    }
+    @media (min-width: 640px) {
+      .multi-lanes-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .lane-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .lane-card.is-my-lane {
+      border-color: var(--brand);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+    }
+    .lane-card.is-my-turn {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .lane-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    body.light-mode .gift-mode-btn { background: #f8fafc; color: #475569; }
+    body.light-mode .gift-mode-btn.active { background: rgba(217, 119, 6, 0.14); color: #b45309; border-color: var(--brand); }
+    body.light-mode .lane-card { background: #f8fafc; }
+    body.light-mode .lane-card.is-my-turn { background: rgba(16, 185, 129, 0.08); }
   </style>
 </head>
 <body class="light-mode">
@@ -717,7 +812,7 @@
         <div class="action-card" id="card-giftdraw" onclick="switchMainModule('giftdraw')">
           <div class="action-icon-wrap" style="color: #fb7185;">🎁</div>
           <div class="action-info">
-            <span class="action-badge">ส่งต่อคิวออโต้</span>
+            <span class="action-badge">3 โหมดแลกของขวัญ</span>
             <h3 class="action-title"><span class="action-title-short">แลกของขวัญ</span><span class="action-title-full">แลกของขวัญ</span></h3>
           </div>
         </div>
@@ -794,22 +889,41 @@
             </div>
           </div>
 
-          <!-- View 3: Circular Single-Loop Gift Exchange -->
+          <!-- View 3: Gift Exchange (Single Loop / Instant Reveal / Multi-Lane) -->
           <div class="panel-card view-section" style="display: none;" id="view-section-giftdraw">
             <div class="panel-title-bar">
               <h2 class="panel-title">🎁 จับสลากแลกของขวัญ</h2>
               <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                <span class="meta-caption">🔄 วงกลมเดี่ยว • ส่งต่อคิวออโต้</span>
+                <span class="meta-caption" id="gift-mode-caption">📦 เปิดพร้อมกัน • 🛤️ หลายสายพาน • 🔄 วงกลมเดี่ยว</span>
                 <button type="button" class="btn btn-ghost-danger admin-only-control" id="btn-clear-gift-history" style="min-height: 28px; padding: 3px 9px; font-size: 11px;">🗑️ ล้างประวัติของขวัญ</button>
               </div>
             </div>
 
-            <p style="font-size: 12px; color: var(--muted); margin: 0 0 12px;">
-              ถึงคิวใครจะมีป๊อปอัพเตือนบนมือถือ กดสุ่มปุ๊บรู้ผลทันทีและส่งต่อคิวให้คนถัดไปอัตโนมัติ
-            </p>
-
+            <!-- Setup View (Shown before any mode starts) -->
             <div id="gift-loop-setup-view">
-              <!-- Participant Self Toggle Box (Shown before game starts) -->
+              <!-- Mode Selector (Host only) -->
+              <div class="admin-only-control" id="gift-mode-selector-wrap">
+                <span class="field-label">เลือกรูปแบบการแลกของขวัญ (Host):</span>
+                <div class="gift-mode-switcher">
+                  <button type="button" class="gift-mode-btn" data-gift-mode="instant" id="btn-mode-instant">📦 เปิดกล่องพร้อมกัน<br><small>เร็วสุด (60 คนจบใน 1 นาที)</small></button>
+                  <button type="button" class="gift-mode-btn" data-gift-mode="multi" id="btn-mode-multi">🛤️ แบ่งหลายสายพาน<br><small>วิ่งพร้อมกัน 2–6 กลุ่ม</small></button>
+                  <button type="button" class="gift-mode-btn active" data-gift-mode="single" id="btn-mode-single">🔄 วงกลมเดี่ยว<br><small>ไล่ทีละคิว</small></button>
+                </div>
+                <div id="gift-multi-config-row" style="display: none; margin-bottom: 12px; background: #0b1222; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                    <label class="field-label" for="gift-multi-lane-select" style="margin: 0;">จำนวนสายพานที่วิ่งพร้อมกัน:</label>
+                    <select id="gift-multi-lane-select" class="select" style="max-width: 190px; min-height: 36px; font-size: 13px;">
+                      <option value="2">2 สายพาน</option>
+                      <option value="3" selected>3 สายพาน (แนะนำ 60 คน)</option>
+                      <option value="4">4 สายพาน</option>
+                      <option value="5">5 สายพาน</option>
+                      <option value="6">6 สายพาน</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Participant Self Toggle Box -->
               <div class="participant-only-control" id="participant-gift-toggle-box" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); padding: 12px; border-radius: 12px; margin-bottom: 12px; display: none; text-align: center;">
                 <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px;" id="my-gift-status-label">สถานะของคุณ: -</div>
                 <button type="button" class="btn btn-secondary" id="btn-self-toggle-gift" style="width: 100%; min-height: 38px; font-size: 13px;">สลับสถานะร่วมแลกของขวัญ</button>
@@ -828,24 +942,25 @@
                 </div>
                 <div class="wheel-exclude-list" id="gift-exclusion-chips-container"></div>
               </div>
+
               <div class="gift-reveal-box admin-only-control" id="btn-start-circular-game">
-                <div style="font-size: 44px;">🔄</div>
-                <h3 style="margin: 8px 0 4px; font-size: 16px; font-weight: 700;">👑 กดเริ่มวงจรแลกของขวัญ</h3>
+                <div style="font-size: 44px;" id="gift-start-box-icon">🔄</div>
+                <h3 style="margin: 8px 0 4px; font-size: 16px; font-weight: 700;" id="gift-start-box-title">👑 กดเริ่มวงจรแลกของขวัญ</h3>
                 <p id="gift-loop-setup-hint" style="font-size: 12px; color: var(--muted); margin: 0;">ร่วมแลก <strong id="gift-eligible-count">0</strong> / <span class="guest-counter-val">0</span> คน • ขั้นต่ำ 2 คน</p>
               </div>
               <div class="empty-state participant-only-control">
                 <div style="font-size: 36px; margin-bottom: 6px;">⏳🎁</div>
-                <strong style="color: #fff;">รอผู้จัดงาน (Host) กดเริ่มวงจรแลกของขวัญ</strong>
-                <p style="margin: 4px 0 0; font-size: 12px;">เมื่อถึงคิวของคุณ จะมีป๊อปอัพแจ้งเตือนและเปิดปุ่มให้กดบนมือถือทันที</p>
+                <strong style="color: #fff;">รอผู้จัดงาน (Host) กดเริ่มแลกของขวัญ</strong>
+                <p style="margin: 4px 0 0; font-size: 12px;">เมื่อ Host กดเริ่ม หน้าจอมือถือของคุณจะอัปเดตอัตโนมัติทันที</p>
               </div>
             </div>
 
+            <!-- Active View 1: Single Loop -->
             <div id="gift-loop-active-view" style="display: none; background: #090e1a; border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center;">
               <div id="loop-last-action-box" style="display: none; background: rgba(16, 185, 129, 0.14); border: 1px solid var(--success); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px;">
                 <span style="font-size: 11px; color: #a7f3d0; font-weight: 700;">🎉 ผลการสุ่มคิวล่าสุด:</span>
                 <div style="font-size: 15px; font-weight: 700; color: #fff; margin-top: 2px;" id="loop-result-text">-</div>
               </div>
-
               <div id="loop-inprogress-controls">
                 <span class="slot-prize-badge">🎮 คิวการกดสุ่มปัจจุบัน</span>
                 <div style="margin: 8px 0;">
@@ -853,20 +968,16 @@
                   <h2 style="font-size: 24px; font-weight: 800; color: #fde68a; margin: 2px 0;" id="loop-current-player-name">-</h2>
                   <p style="font-size: 11px; color: var(--muted); margin: 0;" id="loop-step-info">-</p>
                 </div>
-
                 <div id="loop-queue-lock-banner" style="border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; padding: 10px; font-size: 12px; margin: 10px auto; max-width: 440px;">-</div>
-
                 <div style="margin: 14px 0;">
                   <button class="btn btn-draw" id="btn-loop-draw-gift" type="button">🎁 กดสุ่มของขวัญ</button>
                 </div>
-
                 <div id="loop-admin-emergency-box" class="admin-only-control" style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);">
                   <button type="button" class="btn btn-secondary" id="btn-admin-emergency-loop" style="border-color: var(--brand); color: #fde68a; font-size: 12px; min-height: 36px;">
                     ⏭️ Host กดสุ่มแทนคิวที่ค้าง (กรณีฉุกเฉิน)
                   </button>
                 </div>
               </div>
-
               <div id="loop-completion-display" style="display: none; padding: 8px 0;">
                 <div style="font-size: 42px;">👑💝</div>
                 <h3 style="color: var(--brand); font-size: 19px; margin: 6px 0;">แลกของขวัญครบวงกลมสมบูรณ์แล้ว!</h3>
@@ -874,8 +985,44 @@
                 <p id="gift-loop-copy-feedback" style="display: none; color: var(--success); font-size: 12px; font-weight: 600; margin: 6px 0;">✅ คัดลอกผลแลกของขวัญเรียบร้อย!</p>
                 <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px;">
                   <button class="btn btn-primary" id="btn-loop-copy-result" type="button" style="min-height: 38px; padding: 6px 14px; font-size: 12px;">📋 คัดลอกผลแลกของขวัญ</button>
-                  <button class="btn btn-secondary admin-only-control" id="btn-loop-restart" type="button" style="min-height: 38px; padding: 6px 14px; font-size: 12px;">🔄 เริ่มวงจรแลกของขวัญรอบใหม่</button>
+                  <button class="btn btn-secondary admin-only-control" id="btn-loop-restart" type="button" style="min-height: 38px; padding: 6px 14px; font-size: 12px;">🔄 เริ่มรอบใหม่</button>
                 </div>
+              </div>
+            </div>
+
+            <!-- Active View 2: Instant Reveal (All Open at Once) -->
+            <div id="gift-instant-active-view" style="display: none; background: #090e1a; border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center;">
+              <span class="slot-prize-badge">📦 โหมดเปิดกล่องพร้อมกันทั้งห้อง</span>
+              <div style="max-width: 420px; margin: 8px auto 0;">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);">
+                  <span>ความคืบหน้าการเปิดกล่อง</span>
+                  <strong id="instant-progress-text" style="color: var(--brand);">0 / 0 คน</strong>
+                </div>
+                <div class="instant-progress-track"><div class="instant-progress-fill" id="instant-progress-fill" style="width: 0%;"></div></div>
+              </div>
+
+              <!-- Player mystery box -->
+              <div id="instant-player-box-area" class="participant-only-control"></div>
+
+              <!-- Host overview -->
+              <div class="admin-only-control" style="margin-top: 12px;">
+                <div id="instant-host-summary-list" style="text-align: left; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; max-height: 320px; overflow-y: auto; font-size: 12px; line-height: 1.7;"></div>
+                <p id="instant-copy-feedback" style="display: none; color: var(--success); font-size: 12px; font-weight: 600; margin: 8px 0 0;"></p>
+                <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px;">
+                  <button type="button" class="btn btn-primary" id="btn-instant-copy-result" style="min-height: 38px; padding: 6px 14px; font-size: 12px;">📋 คัดลอกผลทั้งหมด</button>
+                  <button type="button" class="btn btn-secondary" id="btn-instant-restart" style="min-height: 38px; padding: 6px 14px; font-size: 12px;">🔄 จับคู่ใหม่ / กลับไปเลือกโหมด</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active View 3: Multi-Lane Conveyor -->
+            <div id="gift-multi-active-view" style="display: none; background: #090e1a; border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center;">
+              <span class="slot-prize-badge" id="multi-lanes-status-badge">🛤️ โหมดแบ่งหลายสายพาน</span>
+              <div id="multi-lanes-container" class="multi-lanes-grid"></div>
+              <p id="multi-copy-feedback" style="display: none; color: var(--success); font-size: 12px; font-weight: 600; margin: 10px 0 0;"></p>
+              <div class="admin-only-control" style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px;">
+                <button type="button" class="btn btn-primary" id="btn-multi-copy-result" style="min-height: 38px; padding: 6px 14px; font-size: 12px;">📋 คัดลอกผลรวมทุกสายพาน</button>
+                <button type="button" class="btn btn-secondary" id="btn-multi-restart" style="min-height: 38px; padding: 6px 14px; font-size: 12px;">🔄 รีเซ็ต / กลับไปเลือกโหมด</button>
               </div>
             </div>
           </div>
@@ -1004,7 +1151,7 @@
         try { localStorage.setItem(storageKey, JSON.stringify(Array.from(set))); } catch (e) {}
       }
 
-      const fbMirror = { guests: {}, circularSteps: {}, core: null };
+      const fbMirror = { guests: {}, circularSteps: {}, instantOpens: {}, multiSteps: {}, core: null };
 
       const state = {
         adminPassword: savedAdminPassword,
@@ -1034,6 +1181,12 @@
         circularDrawnList: [],
         circularHasStarted: false,
         circularClaimedSteps: {},
+        giftMode: 'single',
+        multiLaneCount: 3,
+        instantGift: { id: '', hasStarted: false, pairs: [] },
+        multiLanes: [],
+        multiLoopId: '',
+        multiHasStarted: false,
         adminLevel: 'none',
         deviceRole: 'guest_unselected'
       };
@@ -1903,7 +2056,7 @@
         const active = mod || state.activeModule || 'checkin';
         if (active === 'checkin') renderGuestGridOnly();
         else if (active === 'luckydraw') { renderPrizes(); syncWheelStageUI(); drawLuckyWheel(); }
-        else if (active === 'giftdraw') updateCircularLoopUI();
+        else if (active === 'giftdraw') renderGiftExchangeAllViews();
       }
 
       window.switchMainModule = function(mod) {
@@ -2111,7 +2264,6 @@
         const slice = (Math.PI * 2) / N;
         const cols = ['#f59e0b', '#ec4899', '#3b82f6', '#10b981', '#8b5cf6', '#06b6d4', '#f43f5e', '#eab308'];
 
-        // Dynamic font & max characters so up to 60 slices stay readable
         const arcLen = r * slice;
         let fontSize = Math.max(8, Math.min(15, Math.floor(arcLen * 0.62)));
         if (N > 45) fontSize = Math.min(fontSize, 9);
@@ -2647,6 +2799,309 @@
         });
       });
 
+      /* === INSTANT REVEAL & MULTI-LANE GIFT EXCHANGE === */
+      function shuffleArrayCopy(arr) {
+        const out = arr.slice();
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [out[i], out[j]] = [out[j], out[i]];
+        }
+        return out;
+      }
+
+      function setGiftModeSelection(mode) {
+        state.giftMode = mode;
+        document.querySelectorAll('.gift-mode-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.giftMode === mode);
+        });
+        const multiCfg = document.getElementById('gift-multi-config-row');
+        if (multiCfg) multiCfg.style.display = mode === 'multi' ? 'block' : 'none';
+        const icon = document.getElementById('gift-start-box-icon');
+        const title = document.getElementById('gift-start-box-title');
+        if (mode === 'instant') {
+          if (icon) icon.textContent = '📦';
+          if (title) title.textContent = '👑 กดจับคู่ & ส่งกล่องของขวัญทั้งห้องพร้อมกัน!';
+        } else if (mode === 'multi') {
+          if (icon) icon.textContent = '🛤️';
+          if (title) title.textContent = `👑 กดเริ่มแบ่ง ${state.multiLaneCount} สายพานพร้อมกัน!`;
+        } else {
+          if (icon) icon.textContent = '🔄';
+          if (title) title.textContent = '👑 กดเริ่มวงจรแลกของขวัญ';
+        }
+      }
+
+      document.querySelectorAll('.gift-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!isAnyAdmin()) return;
+          setGiftModeSelection(btn.dataset.giftMode || 'single');
+        });
+      });
+
+      document.getElementById('gift-multi-lane-select')?.addEventListener('change', (e) => {
+        if (!isAnyAdmin()) return;
+        state.multiLaneCount = Number(e.target.value) || 3;
+        setGiftModeSelection('multi');
+      });
+
+      // Override Start Button to dispatch by selected mode
+      const origStartBtn = document.getElementById('btn-start-circular-game');
+      const newStartBtn = origStartBtn.cloneNode(true);
+      origStartBtn.parentNode.replaceChild(newStartBtn, origStartBtn);
+      newStartBtn.addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        const eligibleGuests = getActiveGiftExchangePool();
+        if (eligibleGuests.length < 2) {
+          document.getElementById('gift-loop-setup-hint').innerHTML = `<span style="color:var(--danger);">❌ ต้องมีผู้ร่วมแลกอย่างน้อย 2 คน (ปัจจุบัน ${eligibleGuests.length} คน)</span>`;
+          return;
+        }
+        const pool = shuffleArrayCopy(eligibleGuests.map(g => ({ id: g.id, name: g.name })));
+
+        if (state.giftMode === 'instant') {
+          const pairs = pool.map((g, i) => {
+            const rec = pool[(i + 1) % pool.length];
+            return { giverId: g.id, giverName: g.name, receiverId: rec.id, receiverName: rec.name };
+          });
+          state.instantGift = { id: 'inst_' + Date.now(), hasStarted: true, pairs };
+          fbMirror.instantOpens = {};
+          fbWriteSubpath('instantOpens', null, 'DELETE');
+          triggerGrandConfetti();
+          renderGiftExchangeAllViews();
+          syncAdminCore('gift_instant_started');
+        } else if (state.giftMode === 'multi') {
+          const maxLanes = Math.max(2, Math.min(Number(state.multiLaneCount) || 3, Math.floor(pool.length / 2)));
+          const lanes = Array.from({ length: maxLanes }, (_, idx) => ({
+            laneId: `L${idx + 1}`,
+            label: `สายพาน ${idx + 1}`,
+            path: [],
+            currentIdx: 0,
+            drawnList: []
+          }));
+          pool.forEach((g, idx) => lanes[idx % maxLanes].path.push(g));
+          state.multiLoopId = 'mloop_' + Date.now();
+          state.multiLanes = lanes;
+          state.multiHasStarted = true;
+          fbMirror.multiSteps = {};
+          fbWriteSubpath('multiSteps', null, 'DELETE');
+          renderGiftExchangeAllViews();
+          syncAdminCore('gift_multi_started');
+        } else {
+          state.circularLoopId = 'loop_' + Date.now();
+          state.circularLoopPath = pool;
+          state.circularCurrentIdx = 0;
+          state.circularDrawnList = [];
+          state.circularClaimedSteps = {};
+          state.circularHasStarted = true;
+          fbMirror.circularSteps = {};
+          fbWriteSubpath('circularSteps', null, 'DELETE');
+          renderGiftExchangeAllViews();
+          checkMyGiftQueueTurnPopup();
+          syncAdminCore('gift_loop_started');
+        }
+      });
+
+      function renderInstantGiftView() {
+        const ig = state.instantGift;
+        if (!ig || !ig.hasStarted) return;
+        const pairs = Array.isArray(ig.pairs) ? ig.pairs : [];
+        const opensMap = fbMirror.instantOpens && typeof fbMirror.instantOpens === 'object' ? fbMirror.instantOpens : {};
+        const openedCount = pairs.filter(p => Boolean(opensMap[p.giverId])).length;
+        const pct = pairs.length ? Math.round((openedCount / pairs.length) * 100) : 0;
+
+        document.getElementById('instant-progress-text').textContent = `${openedCount} / ${pairs.length} คน (${pct}%)`;
+        document.getElementById('instant-progress-fill').style.width = `${pct}%`;
+
+        const playerArea = document.getElementById('instant-player-box-area');
+        if (playerArea && !isAnyAdmin()) {
+          const myPair = pairs.find(p => p.giverId === state.deviceRole);
+          if (!myPair) {
+            playerArea.innerHTML = `<div class="empty-state" style="margin-top:12px;">รอบนี้คุณไม่ได้อยู่ในรายชื่อแลกของขวัญ</div>`;
+          } else if (opensMap[myPair.giverId]) {
+            playerArea.innerHTML = `
+              <div class="mystery-gift-box opened">
+                <div style="font-size: 46px; margin-bottom: 4px;">🎉🎁</div>
+                <div style="font-size: 12px; color: var(--success); font-weight: 700;">คุณได้รับของขวัญของ:</div>
+                <div style="font-size: 24px; font-weight: 800; color: #fde68a; margin-top: 4px;">${escapeHtml(myPair.receiverName)}</div>
+              </div>`;
+          } else {
+            playerArea.innerHTML = `
+              <div class="mystery-gift-box" id="btn-tap-open-instant-box">
+                <div style="font-size: 56px; margin-bottom: 6px;">🎁</div>
+                <div style="font-size: 17px; font-weight: 800; color: #fde68a;">แตะเพื่อเปิดกล่องของขวัญของคุณ!</div>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">พร้อมแล้วนับ 3-2-1 แล้วกดเลย!</div>
+              </div>`;
+            document.getElementById('btn-tap-open-instant-box')?.addEventListener('click', () => {
+              fbWriteSubpath(`instantOpens/${encodeURIComponent(myPair.giverId)}`, true, 'PUT');
+              triggerGrandConfetti();
+              triggerHapticVibration([160, 70, 260]);
+              renderInstantGiftView();
+            });
+          }
+        }
+
+        const hostList = document.getElementById('instant-host-summary-list');
+        if (hostList && isAnyAdmin()) {
+          hostList.innerHTML = pairs.map((p, i) => {
+            const isOpen = Boolean(opensMap[p.giverId]);
+            return `<div>${isOpen ? '✅' : '⏳'} ${i + 1}. <strong>${escapeHtml(p.giverName)}</strong> ➔ <strong>${escapeHtml(p.receiverName)}</strong></div>`;
+          }).join('');
+        }
+      }
+
+      document.getElementById('btn-instant-copy-result')?.addEventListener('click', async () => {
+        const pairs = state.instantGift?.pairs || [];
+        if (!pairs.length) return;
+        const txt = '📦 สรุปผลแลกของขวัญ (เปิดกล่องพร้อมกัน)\n' + pairs.map((p, i) => `${i + 1}. ${p.giverName} ได้ของขวัญของ ➔ ${p.receiverName}`).join('\n');
+        const ok = await copyTextSafe(txt);
+        const fb = document.getElementById('instant-copy-feedback');
+        if (fb) { fb.textContent = ok ? '✅ คัดลอกผลทั้งหมดแล้ว!' : '⚠️ คัดลอกไม่สำเร็จ'; fb.style.display = 'block'; }
+      });
+
+      document.getElementById('btn-instant-restart')?.addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        askSafetyConfirm('รีเซ็ตโหมดเปิดกล่องพร้อมกัน?', 'ผลจับคู่ปัจจุบันจะถูกล้างและกลับไปหน้าเลือกโหมด', () => {
+          state.instantGift = { id: '', hasStarted: false, pairs: [] };
+          fbMirror.instantOpens = {};
+          fbWriteSubpath('instantOpens', null, 'DELETE');
+          renderGiftExchangeAllViews();
+          syncAdminCore('gift_instant_reset');
+        });
+      });
+
+      function hostProcessIncomingMultiSteps() {
+        if (!isAnyAdmin() || !state.multiHasStarted || !state.multiLanes.length) return;
+        const stepsMap = fbMirror.multiSteps && typeof fbMirror.multiSteps === 'object' ? fbMirror.multiSteps : {};
+        let changed = false;
+        state.multiLanes.forEach((lane, laneIdx) => {
+          while (lane.currentIdx < lane.path.length) {
+            const key = `${state.multiLoopId}_${laneIdx}_${lane.currentIdx}`;
+            const step = stepsMap[key];
+            const giver = lane.path[lane.currentIdx];
+            if (!step || step.giverId !== giver.id) break;
+            const receiver = lane.path[(lane.currentIdx + 1) % lane.path.length];
+            lane.drawnList = Array.isArray(lane.drawnList) ? lane.drawnList : [];
+            lane.drawnList.push({ giver: giver.name, receiver: receiver.name });
+            lane.currentIdx++;
+            changed = true;
+          }
+        });
+        if (changed) {
+          renderMultiLanesView();
+          syncAdminCore('gift_multi_advanced');
+        }
+      }
+
+      function execMultiLaneDraw(laneIdx) {
+        const lane = state.multiLanes[laneIdx];
+        if (!lane || lane.currentIdx >= lane.path.length) return;
+        const giver = lane.path[lane.currentIdx];
+        const receiver = lane.path[(lane.currentIdx + 1) % lane.path.length];
+        const key = `${state.multiLoopId}_${laneIdx}_${lane.currentIdx}`;
+        const payload = { giverId: giver.id, receiverName: receiver.name, doneAt: Date.now() };
+        fbWriteSubpath(`multiSteps/${encodeURIComponent(key)}`, payload, 'PUT');
+        if (isAnyAdmin()) {
+          hostProcessIncomingMultiSteps();
+        } else {
+          triggerGrandConfetti();
+          triggerHapticVibration([150, 60, 220]);
+          showWinnerModalWithItems([{
+            id: 'pa_ml_' + key,
+            targetGuestIds: [giver.id],
+            guestName: giver.name,
+            prizeName: `ของขวัญของ ${receiver.name}`,
+            source: lane.label,
+            timestamp: new Date().toLocaleTimeString('th-TH')
+          }], true, giver.name);
+        }
+      }
+
+      function renderMultiLanesView() {
+        const container = document.getElementById('multi-lanes-container');
+        if (!container) return;
+        const lanes = Array.isArray(state.multiLanes) ? state.multiLanes : [];
+        const totalDone = lanes.reduce((s, l) => s + (l.currentIdx || 0), 0);
+        const totalAll = lanes.reduce((s, l) => s + ((l.path || []).length), 0);
+        document.getElementById('multi-lanes-status-badge').textContent = `🛤️ ${lanes.length} สายพาน • สำเร็จ ${totalDone}/${totalAll} คิว`;
+
+        container.innerHTML = '';
+        lanes.forEach((lane, laneIdx) => {
+          const done = lane.currentIdx >= lane.path.length;
+          const curGiver = !done ? lane.path[lane.currentIdx] : null;
+          const isMyLane = lane.path.some(p => p.id === state.deviceRole);
+          const isMyTurn = Boolean(curGiver && curGiver.id === state.deviceRole);
+          const card = document.createElement('div');
+          card.className = 'lane-card' + (isMyTurn ? ' is-my-turn' : (isMyLane ? ' is-my-lane' : ''));
+          const last = (lane.drawnList && lane.drawnList.length) ? lane.drawnList[lane.drawnList.length - 1] : null;
+
+          let bodyHtml = '';
+          if (done) {
+            bodyHtml = `<div style="font-size:12px; color: var(--success); font-weight:700;">✅ ครบสายพานแล้ว!</div>` +
+              (lane.drawnList || []).map((d, i) => `<div style="font-size:11px; margin-top:2px;">${i + 1}. <strong>${escapeHtml(d.giver)}</strong> ➔ <strong>${escapeHtml(d.receiver)}</strong></div>`).join('');
+          } else {
+            bodyHtml = `<div style="font-size:12px;">คิวปัจจุบัน: <strong style="color:#fde68a;">${escapeHtml(curGiver.name)}</strong></div>` +
+              (last ? `<div style="font-size:11px; color: var(--muted); margin-top:2px;">ล่าสุด: ${escapeHtml(last.giver)} ➔ ${escapeHtml(last.receiver)}</div>` : '');
+            if (isMyTurn) {
+              bodyHtml += `<button type="button" class="btn btn-draw" style="margin-top:8px; width:100%; min-height:38px; font-size:13px;" onclick="window._execMultiDraw(${laneIdx})">🎁 กดสุ่มของขวัญของคุณ!</button>`;
+            } else if (isAnyAdmin()) {
+              bodyHtml += `<button type="button" class="btn btn-secondary" style="margin-top:8px; width:100%; min-height:32px; font-size:11px;" onclick="window._execMultiDraw(${laneIdx})">⏭️ Host กดแทน (${escapeHtml(curGiver.name)})</button>`;
+            }
+          }
+          card.innerHTML = `<div class="lane-card-header"><span>🛤️ ${escapeHtml(lane.label)}</span><span style="font-size:11px; color: var(--muted);">${lane.currentIdx}/${lane.path.length}</span></div>${bodyHtml}`;
+          container.appendChild(card);
+        });
+      }
+      window._execMultiDraw = execMultiLaneDraw;
+
+      document.getElementById('btn-multi-copy-result')?.addEventListener('click', async () => {
+        const lines = ['🛤️ สรุปผลแลกของขวัญ (แบ่งหลายสายพาน)'];
+        (state.multiLanes || []).forEach(l => {
+          lines.push(`\n[${l.label}]`);
+          (l.drawnList || []).forEach((d, i) => lines.push(`  ${i + 1}. ${d.giver} ➔ ${d.receiver}`));
+        });
+        const ok = await copyTextSafe(lines.join('\n'));
+        const fb = document.getElementById('multi-copy-feedback');
+        if (fb) { fb.textContent = ok ? '✅ คัดลอกผลทุกสายพานแล้ว!' : '⚠️ คัดลอกไม่สำเร็จ'; fb.style.display = 'block'; }
+      });
+
+      document.getElementById('btn-multi-restart')?.addEventListener('click', () => {
+        if (!isAnyAdmin()) return;
+        askSafetyConfirm('รีเซ็ตโหมดแบ่งหลายสายพาน?', 'ผลทุกสายพานจะถูกล้างและกลับไปหน้าเลือกโหมด', () => {
+          state.multiLanes = [];
+          state.multiLoopId = '';
+          state.multiHasStarted = false;
+          fbMirror.multiSteps = {};
+          fbWriteSubpath('multiSteps', null, 'DELETE');
+          renderGiftExchangeAllViews();
+          syncAdminCore('gift_multi_reset');
+        });
+      });
+
+      function renderGiftExchangeAllViews() {
+        const setup = document.getElementById('gift-loop-setup-view');
+        const single = document.getElementById('gift-loop-active-view');
+        const instant = document.getElementById('gift-instant-active-view');
+        const multi = document.getElementById('gift-multi-active-view');
+        if (!setup || !single || !instant || !multi) return;
+
+        renderGiftExclusionChips();
+        if (state.instantGift && state.instantGift.hasStarted) {
+          setup.style.display = 'none'; single.style.display = 'none';
+          instant.style.display = 'block'; multi.style.display = 'none';
+          renderInstantGiftView();
+        } else if (state.multiHasStarted && state.multiLanes.length > 0) {
+          setup.style.display = 'none'; single.style.display = 'none';
+          instant.style.display = 'none'; multi.style.display = 'block';
+          renderMultiLanesView();
+        } else if (state.circularHasStarted) {
+          setup.style.display = 'none'; single.style.display = 'block';
+          instant.style.display = 'none'; multi.style.display = 'none';
+          updateCircularLoopUI();
+        } else {
+          setup.style.display = 'block'; single.style.display = 'none';
+          instant.style.display = 'none'; multi.style.display = 'none';
+          setGiftModeSelection(state.giftMode || 'single');
+        }
+      }
+
       /* === PART 6: ATOMIC FIREBASE SYNC + BROADCASTCHANNEL === */
       let syncChannel = null;
       let firebaseConfig = { dbUrl: 'https://spdnewyear-default-rtdb.asia-southeast1.firebasedatabase.app', roomId: 'spdnewyear' };
@@ -2706,7 +3161,13 @@
             currentIdx: state.circularCurrentIdx,
             drawnList: state.circularDrawnList,
             hasStarted: state.circularHasStarted
-          }
+          },
+          giftMode: state.giftMode || 'single',
+          multiLaneCount: Number(state.multiLaneCount) || 3,
+          instantGift: state.instantGift || { id: '', hasStarted: false, pairs: [] },
+          multiLanes: Array.isArray(state.multiLanes) ? state.multiLanes : [],
+          multiLoopId: state.multiLoopId || '',
+          multiHasStarted: Boolean(state.multiHasStarted)
         };
       }
 
@@ -2730,6 +3191,8 @@
             const src = val && typeof val === 'object' ? val : {};
             target.guests = src.guests && typeof src.guests === 'object' ? src.guests : {};
             target.circularSteps = src.circularSteps && typeof src.circularSteps === 'object' ? src.circularSteps : {};
+            target.instantOpens = src.instantOpens && typeof src.instantOpens === 'object' ? src.instantOpens : {};
+            target.multiSteps = src.multiSteps && typeof src.multiSteps === 'object' ? src.multiSteps : {};
             target.core = src.core || null;
           }
           return;
@@ -2775,6 +3238,13 @@
             state.circularHasStarted = Boolean(c.circularLoop.hasStarted);
             hostProcessIncomingGiftSteps();
           }
+          if (c.giftMode) state.giftMode = c.giftMode;
+          if (c.multiLaneCount) state.multiLaneCount = Number(c.multiLaneCount) || 3;
+          if (c.instantGift && typeof c.instantGift === 'object') state.instantGift = c.instantGift;
+          state.multiLanes = Array.isArray(c.multiLanes) ? c.multiLanes : [];
+          state.multiLoopId = c.multiLoopId || '';
+          state.multiHasStarted = Boolean(c.multiHasStarted);
+          hostProcessIncomingMultiSteps();
         }
         tryAutoEnterFromSession();
         renderAll();
@@ -2969,7 +3439,7 @@
         renderGuests();
         renderWinners();
         if (state.activeModule === 'luckydraw') { renderPrizes(); syncWheelStageUI(); drawLuckyWheel(); }
-        if (state.activeModule === 'giftdraw') updateCircularLoopUI();
+        if (state.activeModule === 'giftdraw') renderGiftExchangeAllViews();
       }
 
       // Initialize
