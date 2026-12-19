@@ -54,7 +54,7 @@
       padding: 8px 12px;
     }
     .toolbar-inner {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -63,19 +63,32 @@
       flex-wrap: wrap;
     }
     .tb-label-text { display: inline; }
+    .conn-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
+    }
+    .conn-dot.online { background: #10b981; box-shadow: 0 0 6px #10b981; }
+    .conn-dot.connecting { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+    .conn-dot.offline { background: #f43f5e; box-shadow: 0 0 6px #f43f5e; }
+
     @media (max-width: 639px) {
       .top-toolbar { padding: 6px 8px; }
       .toolbar-inner { flex-wrap: nowrap; gap: 6px; }
       .logo-badge { gap: 6px; min-width: 0; flex-shrink: 1; }
-      .logo-icon { width: 28px; height: 28px; font-size: 14px; }
-      .toolbar-center { flex-wrap: nowrap; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; flex-shrink: 0; }
+      .logo-icon { width: 30px; height: 30px; font-size: 14px; }
+      .toolbar-center { flex-wrap: nowrap; gap: 5px; overflow-x: auto; -webkit-overflow-scrolling: touch; flex-shrink: 0; }
       .toolbar-center::-webkit-scrollbar { display: none; }
       #tb-identity-pill { display: none; }
       #tb-joined-pill .tb-label-text,
       #tb-refresh-sync-btn .tb-label-text,
       #tb-theme-toggle-btn .tb-label-text,
       #tb-fullscreen-btn .tb-label-text { display: none; }
-      .toolbar-btn, .toolbar-static-pill { padding: 4px 7px; font-size: 11px; min-height: 28px; flex-shrink: 0; }
+      .toolbar-btn, .toolbar-static-pill { padding: 5px 9px; font-size: 12px; min-height: 34px; flex-shrink: 0; }
     }
     .logo-badge { display: flex; align-items: center; gap: 8px; }
     .logo-icon {
@@ -104,12 +117,13 @@
       gap: 5px;
       white-space: nowrap;
     }
-    .toolbar-btn { cursor: pointer; transition: all 0.15s ease; min-height: 32px; }
+    .toolbar-btn { cursor: pointer; transition: all 0.15s ease; min-height: 34px; }
     .toolbar-btn:hover { background: var(--surface-elevated); border-color: var(--brand); }
     .toolbar-btn.green-status { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: #a7f3d0; }
     .toolbar-btn.orange-status { background: rgba(245, 158, 11, 0.2); border-color: var(--brand); color: #fde68a; }
+    .toolbar-btn.danger-status { background: rgba(244, 63, 94, 0.18); border-color: var(--danger); color: #fda4af; }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 6px; position: relative; z-index: 10; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 6px; position: relative; z-index: 10; }
     @media (min-width: 768px) { .container { padding: 16px; } }
 
     /* === 3. HERO BANNER === */
@@ -124,7 +138,7 @@
       overflow: hidden;
       margin-bottom: 14px;
     }
-    @media (min-width: 768px) { .hero-banner { padding: 26px 16px 28px; margin-bottom: 20px; } }
+    @media (min-width: 768px) { .hero-banner { padding: 24px 16px 26px; margin-bottom: 18px; } }
     .announcement-banner {
       display: inline-flex;
       align-items: center;
@@ -150,7 +164,7 @@
       margin-bottom: 12px;
     }
     @media (min-width: 768px) {
-      .action-grid { gap: 10px; margin-bottom: 20px; }
+      .action-grid { gap: 10px; margin-bottom: 18px; }
     }
     .action-card {
       background: var(--surface);
@@ -185,7 +199,7 @@
     }
 
     .module-split-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
-    @media (min-width: 1024px) { .module-split-layout { grid-template-columns: 1.38fr 0.72fr; gap: 20px; } }
+    @media (min-width: 1024px) { .module-split-layout { grid-template-columns: 1.42fr 0.68fr; gap: 20px; } }
 
     .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
     @media (min-width: 640px) { .panel-card { padding: 20px; } }
@@ -230,15 +244,27 @@
       min-height: 44px;
       padding: 10px 12px;
     }
+    .input-sm {
+      font-size: 13px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .textarea-inline {
+      min-height: 44px;
+      resize: vertical;
+      line-height: 1.35;
+    }
     .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--brand); }
     .field-label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
     .checkbox-label { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
     .checkbox-label input { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer; flex-shrink: 0; }
-    .input-row-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .input-row-group > .input, .input-row-group > .select { flex: 1; min-width: 120px; }
+    .input-row-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+    .input-row-group > .input, .input-row-group > .select, .input-row-group > .textarea { flex: 1; min-width: 140px; }
     .error-msg { color: #fca5a5; font-size: 12px; margin-top: 6px; display: none; }
     .error-msg.visible { display: block; }
     .empty-state { text-align: center; padding: 22px 14px; border: 1px dashed var(--border); border-radius: var(--radius-sm); color: var(--muted); font-size: 13px; }
+    .filter-bar { margin-bottom: 10px; display: flex; gap: 8px; align-items: center; }
 
     /* === 6. GATEKEEPER & ACTIVITY MODULES === */
     .gatekeeper-grid { display: grid; grid-template-columns: 1fr; gap: 14px; max-width: 560px; margin: 0 auto 20px; }
@@ -258,15 +284,26 @@
       font-size: 12px;
     }
 
-    .guest-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; }
+    .guest-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 8px; }
     .guest-avatar-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; position: relative; }
     .guest-avatar-card.is-me { border-color: var(--brand); background: rgba(245, 158, 11, 0.08); }
     .guest-avatar-card.is-grace { opacity: 0.65; border-style: dashed; }
+    .guest-del-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      min-height: 28px;
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 7px;
+      z-index: 2;
+    }
     .guest-avatar-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
     .guest-badge { font-size: 10px; color: var(--brand); background: rgba(245, 158, 11, 0.12); padding: 2px 5px; border-radius: 99px; display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
 
-    .wheel-container-wrap { display: flex; flex-direction: column; align-items: center; position: relative; margin: 10px auto; width: 100%; max-width: min(300px, calc(100vw - 52px)); }
-    @media (min-width: 640px) { .wheel-container-wrap { max-width: 360px; } }
+    .wheel-container-wrap { display: flex; flex-direction: column; align-items: center; position: relative; margin: 12px auto; width: 100%; max-width: min(320px, calc(100vw - 48px)); }
+    @media (min-width: 640px) { .wheel-container-wrap { max-width: 420px; } }
+    @media (min-width: 1024px) { .wheel-container-wrap { max-width: 480px; } }
     .wheel-arrow { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 24px solid var(--danger); z-index: 20; }
     #lucky-wheel-canvas { background: #0d1323; border: 6px solid var(--border); border-radius: 50%; box-shadow: 0 0 26px rgba(37, 99, 235, 0.35); width: 100%; max-width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; }
     .slot-stage-inner { background: #090e1a; border: 2px solid var(--border); border-radius: var(--radius); padding: 14px 12px; text-align: center; margin-top: 10px; }
@@ -276,17 +313,17 @@
     .stage-slot-title { font-size: clamp(18px, 4.5vw, 28px); font-weight: 800; color: #fff; margin: 4px 0; }
     .prize-tags-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .prize-tag-chip { background: #0f172a; border: 1px solid var(--border); border-radius: 99px; padding: 4px 10px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; }
-    .prize-tag-chip button { background: rgba(244, 63, 94, 0.18); border: none; color: #fda4af; border-radius: 50%; width: 18px; height: 18px; cursor: pointer; font-size: 11px; padding: 0; }
+    .prize-tag-chip button { background: rgba(244, 63, 94, 0.18); border: none; color: #fda4af; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 11px; padding: 0; }
 
     .wheel-exclude-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
-    .wheel-exclude-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .wheel-exclude-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; max-height: 190px; overflow-y: auto; padding-right: 2px; }
     .wheel-exclude-chip {
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(16, 185, 129, 0.4);
       color: #a7f3d0;
       border-radius: 99px;
-      padding: 5px 10px;
-      font-size: 11px;
+      padding: 6px 11px;
+      font-size: 12px;
       font-family: var(--font);
       font-weight: 600;
       cursor: pointer;
@@ -309,7 +346,8 @@
 
     .gift-reveal-box { background: #090e1a; border: 2px dashed var(--brand); border-radius: var(--radius); padding: 22px 14px; margin: 10px 0; text-align: center; cursor: pointer; }
 
-    .item-list { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .item-list { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 1024px) { .item-list { max-height: 620px; } }
     .item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: #0f172a; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; }
     .item-meta { font-size: 11px; color: var(--brand); margin-top: 2px; }
 
@@ -349,6 +387,7 @@
     body.light-mode .toolbar-btn:hover { background: #e2e8f0; border-color: var(--brand); }
     body.light-mode .toolbar-btn.green-status { background: rgba(16, 185, 129, 0.16); color: #065f46; border-color: #10b981; }
     body.light-mode .toolbar-btn.orange-status { background: rgba(245, 158, 11, 0.18); color: #92400e; border-color: #f59e0b; }
+    body.light-mode .toolbar-btn.danger-status { background: rgba(244, 63, 94, 0.12); color: #be123c; border-color: #f43f5e; }
     body.light-mode .hero-banner { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); }
     body.light-mode .announcement-banner { background: rgba(245, 158, 11, 0.15); color: #92400e; border-color: rgba(217, 119, 6, 0.4); }
     body.light-mode .grand-banner-title { color: #0f172a; }
@@ -582,7 +621,9 @@
         <span id="tb-joined-pill" class="toolbar-static-pill" style="background: rgba(16, 185, 129, 0.15); border-color: var(--success); color: #a7f3d0;">
           👥 <strong id="tb-joined-count">0</strong><span class="tb-label-text"> คน</span>
         </span>
-        <button id="tb-refresh-sync-btn" class="toolbar-btn" type="button" title="แตะเพื่อดึงข้อมูลสดล่าสุด">🔄<span class="tb-label-text"> รีเฟรช</span></button>
+        <button id="tb-refresh-sync-btn" class="toolbar-btn" type="button" title="แตะเพื่อดึงข้อมูลสดล่าสุด">
+          <span class="conn-dot connecting" id="tb-conn-dot"></span>🔄<span class="tb-label-text"> รีเฟรช</span>
+        </button>
         <button id="tb-theme-toggle-btn" class="toolbar-btn orange-status" type="button" title="สลับโหมดสว่าง / โหมดมืด">🌙<span class="tb-label-text"> มืด</span></button>
         <button id="tb-fullscreen-btn" class="toolbar-btn" type="button" title="สลับโหมดเต็มจอ">⛶<span class="tb-label-text"> เต็มจอ</span></button>
         <button id="tb-enter-admin-top-btn" class="toolbar-btn orange-status" type="button">👑 Host</button>
@@ -690,6 +731,9 @@
               <h2 class="panel-title">🙋 รายชื่อผู้เข้าร่วมงาน (<span class="guest-counter-val">0</span> คน)</h2>
               <span class="meta-caption">🟢 จำชื่อถาวร (จนกว่าจะออก/ถูกลบ) • 💤 ล็อกจอชื่อไม่หลุด</span>
             </div>
+            <div class="filter-bar">
+              <input type="search" id="guest-search-input" class="input input-sm" placeholder="🔍 ค้นหาชื่อหรือกลุ่ม...">
+            </div>
             <div class="guest-list-grid" id="main-guests-display-grid"></div>
           </div>
 
@@ -709,7 +753,7 @@
                 </div>
               </div>
               <div class="input-row-group" style="margin-bottom: 8px;">
-                <input type="text" id="draw-prize-input-field" class="input" placeholder="พิมพ์ชื่อของรางวัล...">
+                <textarea id="draw-prize-input-field" class="textarea textarea-inline" rows="1" placeholder="พิมพ์ชื่อรางวัล (เพิ่มหลายชิ้นคั่นด้วย , หรือขึ้นบรรทัดใหม่ได้)"></textarea>
                 <button type="button" class="btn btn-primary" id="btn-add-custom-prize">+ เพิ่มรางวัล</button>
               </div>
               <label class="field-label" for="draw-prize-select">เลือกของรางวัลสำหรับรอบหมุนนี้:</label>
@@ -722,9 +766,9 @@
               </div>
 
               <div class="wheel-exclude-box">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
-                  <span style="font-size: 11px; font-weight: 700; color: #fde68a;">🙈 ยกเว้นรายชื่อจากวงล้อ (เช่น หัวหน้างาน/ผู้แจกรางวัล — ไม่ตัดสิทธิ์แลกของขวัญกันเอง):</span>
-                  <span style="font-size: 10px; color: var(--muted);">แตะชื่อเพื่อ ซ่อน/แสดง ในวงล้อ</span>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
+                  <span style="font-size: 11px; font-weight: 700; color: #fde68a;">🙈 ยกเว้นรายชื่อจากวงล้อ (แตะชื่อเพื่อ ซ่อน/แสดง):</span>
+                  <input type="search" id="wheel-exclude-search-input" class="input input-sm" placeholder="🔍 ค้นหาชื่อ..." style="max-width: 180px;">
                 </div>
                 <div class="wheel-exclude-list" id="wheel-exclusion-chips-container"></div>
               </div>
@@ -732,7 +776,7 @@
 
             <div class="wheel-container-wrap">
               <div class="wheel-arrow"></div>
-              <canvas id="lucky-wheel-canvas" width="360" height="360"></canvas>
+              <canvas id="lucky-wheel-canvas" width="480" height="480"></canvas>
             </div>
 
             <div class="slot-stage-inner" id="stage-slot-wrapper">
@@ -772,12 +816,15 @@
               </div>
 
               <div class="admin-only-control" id="gift-exclusion-panel" style="background: #0b1222; border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 12px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
                   <span style="font-size: 11px; font-weight: 700; color: #fde68a;">🚫 ยกเว้นผู้ไม่แลกของขวัญ (ไม่กระทบรายชื่อห้องและวงล้อ):</span>
                   <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                     <button type="button" class="btn btn-secondary" id="btn-gift-include-all" style="min-height: 26px; padding: 2px 8px; font-size: 10px;">✅ รวมทุกคนกลับเข้าวงจร</button>
                     <button type="button" class="btn btn-ghost-danger" id="btn-gift-exclude-all" style="min-height: 26px; padding: 2px 8px; font-size: 10px;">🚫 ตัดทุกคนออก</button>
                   </div>
+                </div>
+                <div class="filter-bar" style="margin-bottom: 6px;">
+                  <input type="search" id="gift-exclude-search-input" class="input input-sm" placeholder="🔍 ค้นหาชื่อผู้เข้าร่วมแลกของขวัญ...">
                 </div>
                 <div class="wheel-exclude-list" id="gift-exclusion-chips-container"></div>
               </div>
@@ -994,6 +1041,12 @@
       let pendingModalAlertIds = [];
       let lastAdminPopupId = null;
       let lastAnimatedSpinId = '';
+      let hasAutoEnteredFromSession = false;
+
+      // Search filters
+      let guestSearchQuery = '';
+      let wheelExcludeSearchQuery = '';
+      let giftExcludeSearchQuery = '';
 
       function escapeHtml(str) {
         return String(str == null ? '' : str)
@@ -1007,6 +1060,21 @@
         el.style.color = '';
         STATUS_TONE_CLASSES.forEach(cls => el.classList.remove(cls));
         if (toneClass) el.classList.add(toneClass);
+      }
+
+      function setConnectionIndicator(status) {
+        const dot = document.getElementById('tb-conn-dot');
+        if (!dot) return;
+        dot.classList.remove('online', 'connecting', 'offline');
+        if (status === 'online' || status === 'connecting' || status === 'offline') {
+          dot.classList.add(status);
+        }
+        const btn = document.getElementById('tb-refresh-sync-btn');
+        if (btn) {
+          btn.title = status === 'online'
+            ? 'เชื่อมต่อออนไลน์แล้ว (แตะเพื่อรีเฟรช)'
+            : (status === 'connecting' ? 'กำลังเชื่อมต่อ... (แตะเพื่อรีเฟรช)' : 'ออฟไลน์/ขาดการเชื่อมต่อ (แตะเพื่อลองใหม่)');
+        }
       }
 
       function isCircularLoopCompleted() {
@@ -1046,6 +1114,25 @@
         return existed;
       }
 
+      function tryAutoEnterFromSession() {
+        if (hasAutoEnteredFromSession || !mySessionGuestId) return;
+        if (state.deviceRole !== 'guest_unselected') return;
+        const me = state.guests.find(g => g.id === mySessionGuestId);
+        if (me) {
+          hasAutoEnteredFromSession = true;
+          state.deviceRole = mySessionGuestId;
+          document.getElementById('gatekeeper-screen').style.display = 'none';
+          document.getElementById('party-lobby-screen').style.display = 'block';
+          if (me.isIdle) {
+            me.isIdle = false;
+            fbWriteSubpath(`guests/${encodeURIComponent(me.id)}`, me, 'PUT');
+          }
+          renderAll();
+          checkPendingWinnerPopups();
+          checkMyGiftQueueTurnPopup();
+        }
+      }
+
       /* === PART 2: FIREWORKS === */
       const overlayCanvas = document.getElementById('celebration-overlay-canvas');
       const oCtx = overlayCanvas.getContext('2d');
@@ -1056,7 +1143,10 @@
         overlayCanvas.width = window.innerWidth;
         overlayCanvas.height = window.innerHeight;
       }
-      window.addEventListener('resize', resizeOverlayCanvas);
+      window.addEventListener('resize', () => {
+        resizeOverlayCanvas();
+        if (state.activeModule === 'luckydraw') drawLuckyWheel();
+      });
       resizeOverlayCanvas();
 
       function spawnCustomFirework(x, y) {
@@ -1361,7 +1451,25 @@
 
       document.getElementById('btn-confirm-admin-pw').addEventListener('click', () => verifyAndEnterAdmin(adminPwInput.value, adminPwError));
       adminPwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyAndEnterAdmin(adminPwInput.value, adminPwError); });
-      document.getElementById('tb-enter-admin-top-btn').addEventListener('click', openAdminPasswordModal);
+
+      document.getElementById('tb-enter-admin-top-btn').addEventListener('click', () => {
+        if (isAnyAdmin()) {
+          askSafetyConfirm(
+            'ออกจากโหมดผู้จัดงาน (Host)?',
+            'เครื่องนี้จะกลับไปยังหน้าลงชื่อเข้างาน และคุณสามารถเข้าสู่โหมด Host ใหม่ได้ทุกเมื่อด้วยรหัสผ่าน',
+            () => {
+              state.adminLevel = 'none';
+              state.deviceRole = 'guest_unselected';
+              releaseHostWakeLock();
+              document.getElementById('party-lobby-screen').style.display = 'none';
+              document.getElementById('gatekeeper-screen').style.display = 'block';
+              renderAll();
+            }
+          );
+        } else {
+          openAdminPasswordModal();
+        }
+      });
 
       // Change Admin Password
       const changePwModal = document.getElementById('change-pw-modal');
@@ -1448,13 +1556,26 @@
       // Manual Refresh
       const refreshBtn = document.getElementById('tb-refresh-sync-btn');
       refreshBtn.addEventListener('click', async () => {
-        refreshBtn.textContent = '⏳...';
+        setConnectionIndicator('connecting');
         if (getFirebaseRootUrl()) await fetchFirebaseRoomOnce();
         else { try { if (syncChannel) syncChannel.postMessage({ type: 'REQUEST_STATE' }); } catch (e) {} }
         renderAll();
         checkPendingWinnerPopups();
         checkMyGiftQueueTurnPopup();
-        setTimeout(() => { refreshBtn.innerHTML = '🔄<span class="tb-label-text"> รีเฟรช</span>'; }, 400);
+      });
+
+      // Search Filters
+      document.getElementById('guest-search-input')?.addEventListener('input', (e) => {
+        guestSearchQuery = String(e.target.value || '').trim().toLowerCase();
+        renderGuestGridOnly();
+      });
+      document.getElementById('wheel-exclude-search-input')?.addEventListener('input', (e) => {
+        wheelExcludeSearchQuery = String(e.target.value || '').trim().toLowerCase();
+        renderWheelExclusionChips();
+      });
+      document.getElementById('gift-exclude-search-input')?.addEventListener('input', (e) => {
+        giftExcludeSearchQuery = String(e.target.value || '').trim().toLowerCase();
+        renderGiftExclusionChips();
       });
 
       // Participant Check-in
@@ -1469,6 +1590,7 @@
         if (existing) {
           existing.isIdle = false;
           state.deviceRole = mySessionGuestId;
+          hasAutoEnteredFromSession = true;
           document.getElementById('gatekeeper-screen').style.display = 'none';
           document.getElementById('party-lobby-screen').style.display = 'block';
           renderAll();
@@ -1510,6 +1632,7 @@
           const guestObj = { id: newId, name, order: Date.now(), isIdle: false, joinGift: wantsGift };
           state.guests.push(guestObj);
           setMySessionGuest(newId);
+          hasAutoEnteredFromSession = true;
           state.adminLevel = 'none';
           state.deviceRole = newId;
           guestInput.value = '';
@@ -1549,6 +1672,7 @@
           }
           targetGuest.isIdle = false;
           setMySessionGuest(targetGuest.id);
+          hasAutoEnteredFromSession = true;
           state.adminLevel = 'none';
           state.deviceRole = targetGuest.id;
           guestInput.value = '';
@@ -1568,6 +1692,7 @@
         const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
         if (me) {
           me.isIdle = false;
+          hasAutoEnteredFromSession = true;
           state.deviceRole = mySessionGuestId;
           document.getElementById('gatekeeper-screen').style.display = 'none';
           document.getElementById('party-lobby-screen').style.display = 'block';
@@ -1593,6 +1718,7 @@
             const gid = mySessionGuestId;
             purgeGuestDataById(gid, true);
             setMySessionGuest(null);
+            hasAutoEnteredFromSession = false;
             state.deviceRole = 'guest_unselected';
             try { if (syncChannel) syncChannel.postMessage({ type: 'GUEST_LEAVE', guestId: gid }); } catch (e) {}
             broadcastLocalOnly('guest_left');
@@ -1603,8 +1729,14 @@
         );
       });
 
-      function markScreenSleep() {
+      function closeFirebaseConnections() {
         stopFirebasePolling();
+        if (fbReconnectTimer) { clearTimeout(fbReconnectTimer); fbReconnectTimer = null; }
+        if (fbEventSource) { fbEventSource.close(); fbEventSource = null; }
+      }
+
+      function markScreenSleep() {
+        closeFirebaseConnections();
         const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
         if (me && !me.isIdle) {
           me.isIdle = true;
@@ -1655,6 +1787,8 @@
       window.addEventListener('pagehide', markScreenSleep);
       window.addEventListener('pageshow', handleScreenWake);
       window.addEventListener('focus', handleScreenWake);
+      window.addEventListener('online', () => { if (document.visibilityState === 'visible' && getFirebaseRootUrl()) startFirebaseStream(); });
+      window.addEventListener('offline', () => setConnectionIndicator('offline'));
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') markScreenSleep();
         else handleScreenWake();
@@ -1664,6 +1798,7 @@
         if (state.deviceRole !== 'all' && state.deviceRole !== 'guest_unselected' && !state.guests.some(g => g.id === state.deviceRole)) {
           if (getFirebaseRootUrl() && !fbInitialLoaded) return;
           setMySessionGuest(null);
+          hasAutoEnteredFromSession = false;
           state.deviceRole = 'guest_unselected';
           document.getElementById('party-lobby-screen').style.display = 'none';
           document.getElementById('gatekeeper-screen').style.display = 'block';
@@ -1674,6 +1809,19 @@
 
         document.querySelectorAll('.admin-only-control').forEach(el => { el.style.display = isAdmin ? '' : 'none'; });
         document.querySelectorAll('.participant-only-control').forEach(el => { el.style.display = !isAdmin ? '' : 'none'; });
+
+        const adminTopBtn = document.getElementById('tb-enter-admin-top-btn');
+        if (adminTopBtn) {
+          if (isAdmin) {
+            adminTopBtn.textContent = '🚪 ออก Host';
+            adminTopBtn.classList.remove('orange-status');
+            adminTopBtn.classList.add('danger-status');
+          } else {
+            adminTopBtn.textContent = '👑 Host';
+            adminTopBtn.classList.remove('danger-status');
+            adminTopBtn.classList.add('orange-status');
+          }
+        }
 
         const tbLbl = document.getElementById('tb-identity-label');
         const leaveBtn = document.getElementById('btn-leave-party');
@@ -1727,19 +1875,27 @@
 
         if (state.guests.length === 0) {
           grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">💡 ยังไม่มีรายชื่อผู้เข้าร่วมออนไลน์ในขณะนี้</div>';
-        } else {
-          const icons = ['😎', '😄', '🎉', '🌟', '🔥', '🎈', '🐱', '🐶'];
-          state.guests.forEach((g, idx) => {
-            const card = document.createElement('div');
-            card.className = 'guest-avatar-card' + (state.deviceRole === g.id ? ' is-me' : '') + (g.isIdle ? ' is-grace' : '');
-            const del = isAdmin ? `<button type="button" class="btn btn-ghost-danger" style="position:absolute;top:4px;right:4px;min-height:22px;padding:2px 6px;font-size:10px;" onclick="removeGuest('${escapeHtml(g.id)}')">ลบ</button>` : '';
-            const statusTxt = g.isIdle ? ' • 💤 พัก' : ' • 🟢';
-            const isGiftOut = (g.joinGift === false) || (Array.isArray(state.giftExchangeExclusions) && state.giftExchangeExclusions.includes(g.id));
-            const giftTag = isGiftOut ? ' • 🚫 งด' : ' • 🎁 แลก';
-            const badgeTitle = `${g.isIdle ? 'พักหน้าจอ' : 'ออนไลน์'} • ${isGiftOut ? 'งดแลกของขวัญ' : 'ร่วมแลกของขวัญ'}`;
-            card.innerHTML = `${del}<div style="font-size:20px;margin-top:2px;">${icons[idx % icons.length]}</div><div class="guest-avatar-name">${escapeHtml(g.name)}</div><div class="guest-badge" title="${escapeHtml(badgeTitle)}">#${idx + 1}${state.deviceRole === g.id ? ' • คุณ' : statusTxt}${giftTag}</div>`;
-            grid.appendChild(card);
-          });
+          return;
+        }
+
+        const icons = ['😎', '😄', '🎉', '🌟', '🔥', '🎈', '🐱', '🐶'];
+        let shownCount = 0;
+        state.guests.forEach((g, idx) => {
+          if (guestSearchQuery && !g.name.toLowerCase().includes(guestSearchQuery)) return;
+          shownCount++;
+          const card = document.createElement('div');
+          card.className = 'guest-avatar-card' + (state.deviceRole === g.id ? ' is-me' : '') + (g.isIdle ? ' is-grace' : '');
+          const del = isAdmin ? `<button type="button" class="btn btn-ghost-danger guest-del-btn" onclick="removeGuest('${escapeHtml(g.id)}')">ลบ</button>` : '';
+          const statusTxt = g.isIdle ? ' • 💤 พัก' : ' • 🟢';
+          const isGiftOut = (g.joinGift === false) || (Array.isArray(state.giftExchangeExclusions) && state.giftExchangeExclusions.includes(g.id));
+          const giftTag = isGiftOut ? ' • 🚫 งด' : ' • 🎁 แลก';
+          const badgeTitle = `${g.isIdle ? 'พักหน้าจอ' : 'ออนไลน์'} • ${isGiftOut ? 'งดแลกของขวัญ' : 'ร่วมแลกของขวัญ'}`;
+          card.innerHTML = `${del}<div style="font-size:20px;margin-top:2px;">${icons[idx % icons.length]}</div><div class="guest-avatar-name">${escapeHtml(g.name)}</div><div class="guest-badge" title="${escapeHtml(badgeTitle)}">#${idx + 1}${state.deviceRole === g.id ? ' • คุณ' : statusTxt}${giftTag}</div>`;
+          grid.appendChild(card);
+        });
+
+        if (shownCount === 0) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">🔍 ไม่พบชื่อที่ตรงกับคำค้นหา</div>';
         }
       }
 
@@ -1801,7 +1957,10 @@
           box.innerHTML = '<span style="font-size: 11px; color: var(--muted);">ยังไม่มีรายชื่อผู้เข้าร่วมในขณะนี้</span>';
           return;
         }
+        let shown = 0;
         state.guests.forEach(g => {
+          if (wheelExcludeSearchQuery && !g.name.toLowerCase().includes(wheelExcludeSearchQuery)) return;
+          shown++;
           const isManualEx = state.wheelManualExclusions.includes(g.id);
           const isWonEx = state.luckyDrawExclusions.includes(g.id);
           const btn = document.createElement('button');
@@ -1817,6 +1976,9 @@
           btn.onclick = () => window.toggleWheelExcludeGuest(g.id);
           box.appendChild(btn);
         });
+        if (shown === 0) {
+          box.innerHTML = '<span style="font-size: 11px; color: var(--muted);">ไม่พบชื่อที่ตรงกับคำค้นหา</span>';
+        }
       }
 
       window.toggleWheelExcludeGuest = function(guestId) {
@@ -1869,18 +2031,24 @@
       });
       function addCustomPrizeAction() {
         const inp = document.getElementById('draw-prize-input-field');
-        const val = inp.value.trim();
-        if (!isAnyAdmin() || !val) return;
-        state.prizes.push(val);
+        const raw = inp.value;
+        if (!isAnyAdmin() || !raw.trim()) return;
+        const items = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+        if (!items.length) return;
+        items.forEach(item => state.prizes.push(item));
         state.hadConfiguredPrizes = true;
-        state.selectedPrize = val;
+        if (!state.selectedPrize || !state.prizes.includes(state.selectedPrize)) {
+          state.selectedPrize = items[0];
+        } else if (items.length === 1) {
+          state.selectedPrize = items[0];
+        }
         inp.value = '';
         renderPrizes();
         syncAdminCore('prize_added');
       }
       document.getElementById('btn-add-custom-prize').addEventListener('click', addCustomPrizeAction);
       document.getElementById('draw-prize-input-field').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); addCustomPrizeAction(); }
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addCustomPrizeAction(); }
       });
       window.removePrizeByIndex = function(idx) {
         if (!isAnyAdmin()) return;
@@ -1912,32 +2080,73 @@
       function drawLuckyWheel() {
         const pool = getWheelRenderPool();
         const N = pool.length;
-        const cx = wheelCanvas.width / 2, cy = wheelCanvas.height / 2, r = cx - 12;
+        const rect = wheelCanvas.getBoundingClientRect();
+        const displaySize = Math.max(280, Math.round(rect.width || 480));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const backingSize = Math.round(displaySize * dpr);
+
+        if (wheelCanvas.width !== backingSize || wheelCanvas.height !== backingSize) {
+          wheelCanvas.width = backingSize;
+          wheelCanvas.height = backingSize;
+        }
+
+        wCtx.save();
+        wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const cx = displaySize / 2;
+        const cy = displaySize / 2;
+        const r = cx - 10;
+
         document.getElementById('wheel-pool-counter-badge').textContent = `ในวงล้อ: ${N} / ${state.guests.length} คน`;
-        wCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+        wCtx.clearRect(0, 0, displaySize, displaySize);
 
         if (N === 0) {
           wCtx.beginPath(); wCtx.arc(cx, cy, r, 0, Math.PI * 2); wCtx.fillStyle = '#1e293b'; wCtx.fill();
-          wCtx.fillStyle = '#94a3b8'; wCtx.font = 'bold 13px Prompt'; wCtx.textAlign = 'center'; wCtx.textBaseline = 'middle';
+          wCtx.fillStyle = '#94a3b8'; wCtx.font = 'bold 14px Prompt'; wCtx.textAlign = 'center'; wCtx.textBaseline = 'middle';
           wCtx.fillText(state.guests.length === 0 ? 'รอผู้ร่วมงานลงชื่อเข้าห้องเพื่อหมุนวงล้อ' : 'ทุกคนในวงล้อได้รางวัลครบแล้ว', cx, cy);
+          wCtx.restore();
           return;
         }
+
         const slice = (Math.PI * 2) / N;
         const cols = ['#f59e0b', '#ec4899', '#3b82f6', '#10b981', '#8b5cf6', '#06b6d4', '#f43f5e', '#eab308'];
-        wCtx.save(); wCtx.translate(cx, cy); wCtx.rotate(wheelAngle);
+
+        // Dynamic font & max characters so up to 60 slices stay readable
+        const arcLen = r * slice;
+        let fontSize = Math.max(8, Math.min(15, Math.floor(arcLen * 0.62)));
+        if (N > 45) fontSize = Math.min(fontSize, 9);
+        else if (N > 28) fontSize = Math.min(fontSize, 10.5);
+        else if (N > 16) fontSize = Math.min(fontSize, 12);
+
+        const maxChars = N > 45 ? 9 : (N > 30 ? 11 : (N > 16 ? 13 : 16));
+        const textPad = N > 30 ? 10 : 16;
+
+        wCtx.save();
+        wCtx.translate(cx, cy);
+        wCtx.rotate(wheelAngle);
+
         for (let i = 0; i < N; i++) {
           wCtx.beginPath(); wCtx.moveTo(0, 0); wCtx.arc(0, 0, r, i * slice, (i + 1) * slice); wCtx.closePath();
           wCtx.fillStyle = cols[i % cols.length]; wCtx.fill();
-          wCtx.strokeStyle = 'rgba(15,23,42,0.5)'; wCtx.lineWidth = 2; wCtx.stroke();
-          wCtx.save(); wCtx.rotate(i * slice + slice / 2);
-          wCtx.textAlign = 'right'; wCtx.textBaseline = 'middle'; wCtx.fillStyle = '#fff';
-          wCtx.font = N > 12 ? 'bold 11px Prompt' : 'bold 13px Prompt';
-          const nm = pool[i].name;
-          wCtx.fillText(nm.length > 14 ? nm.slice(0, 12) + '..' : nm, r - 18, 0);
+          wCtx.strokeStyle = 'rgba(15,23,42,0.45)'; wCtx.lineWidth = N > 36 ? 1 : 2; wCtx.stroke();
+
+          wCtx.save();
+          wCtx.rotate(i * slice + slice / 2);
+          wCtx.textAlign = 'right';
+          wCtx.textBaseline = 'middle';
+          wCtx.fillStyle = '#fff';
+          wCtx.font = `600 ${fontSize}px Prompt`;
+          const rawNm = pool[i].name;
+          const shortNm = rawNm.length > maxChars ? rawNm.slice(0, maxChars - 1) + '…' : rawNm;
+          wCtx.fillText(shortNm, r - textPad, 0);
           wCtx.restore();
         }
         wCtx.restore();
-        wCtx.beginPath(); wCtx.arc(cx, cy, 22, 0, Math.PI * 2); wCtx.fillStyle = '#f59e0b'; wCtx.fill(); wCtx.lineWidth = 3; wCtx.strokeStyle = '#fff'; wCtx.stroke();
+
+        const hubR = displaySize > 380 ? 24 : 19;
+        wCtx.beginPath(); wCtx.arc(cx, cy, hubR, 0, Math.PI * 2); wCtx.fillStyle = '#f59e0b'; wCtx.fill();
+        wCtx.lineWidth = 3; wCtx.strokeStyle = '#fff'; wCtx.stroke();
+        wCtx.restore();
       }
 
       function syncWheelStageUI() {
@@ -2177,7 +2386,10 @@
           box.innerHTML = '<span style="font-size: 11px; color: var(--muted);">ยังไม่มีรายชื่อผู้เข้าร่วมในขณะนี้</span>';
           return;
         }
+        let shown = 0;
         state.guests.forEach(g => {
+          if (giftExcludeSearchQuery && !g.name.toLowerCase().includes(giftExcludeSearchQuery)) return;
+          shown++;
           const isOptOut = (g.joinGift === false) || exList.includes(g.id);
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -2186,6 +2398,9 @@
           btn.onclick = () => window.toggleGiftExcludeGuest(g.id);
           box.appendChild(btn);
         });
+        if (shown === 0) {
+          box.innerHTML = '<span style="font-size: 11px; color: var(--muted);">ไม่พบชื่อที่ตรงกับคำค้นหา</span>';
+        }
       }
 
       document.getElementById('btn-self-toggle-gift')?.addEventListener('click', () => {
@@ -2561,6 +2776,7 @@
             hostProcessIncomingGiftSteps();
           }
         }
+        tryAutoEnterFromSession();
         renderAll();
         checkPendingWinnerPopups();
         checkMyGiftQueueTurnPopup();
@@ -2569,34 +2785,47 @@
       function fetchFirebaseRoomOnce() {
         const root = getFirebaseRootUrl();
         if (!root) return Promise.resolve();
-        return fetch(`${root}.json`).then(r => r.json()).then(data => {
+        return fetch(`${root}.json`).then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).then(data => {
           fbInitialLoaded = true;
+          setConnectionIndicator('online');
           applyFbPathChange(fbMirror, '/', data, false);
           syncStateFromFbMirror();
-        }).catch(() => {});
+        }).catch(() => {
+          setConnectionIndicator('offline');
+        });
       }
 
-      function startFirebaseStream() {
-        if (fbEventSource) { fbEventSource.close(); fbEventSource = null; }
-        if (fbReconnectTimer) { clearTimeout(fbReconnectTimer); fbReconnectTimer = null; }
-        stopFirebasePolling();
+      function startFirebaseStream(skipInitialFetch) {
+        closeFirebaseConnections();
 
         const root = getFirebaseRootUrl();
         const fbBtn = document.getElementById('tb-firebase-btn');
         if (!root) {
           if (fbBtn) { fbBtn.textContent = '☁️ Firebase'; fbBtn.classList.remove('green-status'); }
+          setConnectionIndicator('offline');
           return;
         }
         if (fbBtn) { fbBtn.textContent = '☁️ Online'; fbBtn.classList.add('green-status'); }
 
-        fetchFirebaseRoomOnce();
+        if (!skipInitialFetch) {
+          setConnectionIndicator('connecting');
+          fetchFirebaseRoomOnce();
+        } else {
+          setConnectionIndicator('online');
+        }
+
         if (typeof EventSource !== 'undefined') {
           try {
             fbEventSource = new EventSource(`${root}.json`);
+            fbEventSource.onopen = () => setConnectionIndicator('online');
             fbEventSource.addEventListener('put', (e) => {
               try {
                 const msg = JSON.parse(e.data);
                 fbInitialLoaded = true;
+                setConnectionIndicator('online');
                 applyFbPathChange(fbMirror, msg.path || '/', msg.data, false);
                 syncStateFromFbMirror();
               } catch (err) {}
@@ -2605,15 +2834,17 @@
               try {
                 const msg = JSON.parse(e.data);
                 fbInitialLoaded = true;
+                setConnectionIndicator('online');
                 applyFbPathChange(fbMirror, msg.path || '/', msg.data, true);
                 syncStateFromFbMirror();
               } catch (err) {}
             });
             fbEventSource.onerror = () => {
               if (fbEventSource) { fbEventSource.close(); fbEventSource = null; }
+              setConnectionIndicator('connecting');
               startFirebasePolling();
               if (!fbReconnectTimer && document.visibilityState === 'visible') {
-                fbReconnectTimer = setTimeout(() => { startFirebaseStream(); }, 6000);
+                fbReconnectTimer = setTimeout(() => { startFirebaseStream(false); }, 6000);
               }
             };
           } catch (e) {
@@ -2657,8 +2888,9 @@
       document.getElementById('btn-disconnect-firebase').addEventListener('click', () => {
         firebaseConfig = { dbUrl: '', roomId: 'spdnewyear' };
         try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {}
-        startFirebaseStream();
+        startFirebaseStream(true);
         fbStatusEl.textContent = 'ตัดการเชื่อมต่อ Firebase แล้ว (ใช้งานโหมดออฟไลน์/เบราว์เซอร์เดียวกัน)';
+        fbStatusEl.style.color = '#fde68a';
         fbStatusEl.style.display = 'block';
       });
       document.getElementById('btn-save-firebase-config').addEventListener('click', async () => {
@@ -2670,23 +2902,29 @@
           fbStatusEl.style.display = 'block';
           return;
         }
-        firebaseConfig = { dbUrl: url, roomId: room };
-        try { localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(firebaseConfig)); } catch (e) {}
         fbStatusEl.textContent = '⏳ กำลังทดสอบเชื่อมต่อ Firebase...';
         fbStatusEl.style.color = '#fde68a';
         fbStatusEl.style.display = 'block';
+        const testRoot = `${url}/party_rooms/${room}`;
         try {
-          const res = await fetch(`${getFirebaseRootUrl()}.json`);
+          const res = await fetch(`${testRoot}.json`);
           if (res.status === 401 || res.status === 403) {
             fbStatusEl.textContent = '❌ ติดสิทธิ์ Firebase Rules (401/403) — กรุณาตั้ง ".read": true, ".write": true ในแท็บ Rules';
             fbStatusEl.style.color = '#fca5a5';
             return;
           }
           if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          firebaseConfig = { dbUrl: url, roomId: room };
+          try { localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(firebaseConfig)); } catch (e) {}
+          fbInitialLoaded = true;
+          applyFbPathChange(fbMirror, '/', data, false);
+          syncStateFromFbMirror();
           fbStatusEl.textContent = '✅ เชื่อมต่อ Firebase สำเร็จแล้ว!';
           fbStatusEl.style.color = '#a7f3d0';
-          startFirebaseStream();
+          startFirebaseStream(true);
         } catch (err) {
+          setConnectionIndicator('offline');
           fbStatusEl.textContent = '❌ เชื่อมต่อไม่สำเร็จ: ตรวจสอบ URL และอินเทอร์เน็ต';
           fbStatusEl.style.color = '#fca5a5';
         }
@@ -2736,19 +2974,7 @@
 
       // Initialize
       renderAll();
-      startFirebaseStream();
-      if (mySessionGuestId) {
-        setTimeout(() => {
-          if (state.guests.some(g => g.id === mySessionGuestId)) {
-            state.deviceRole = mySessionGuestId;
-            document.getElementById('gatekeeper-screen').style.display = 'none';
-            document.getElementById('party-lobby-screen').style.display = 'block';
-            renderAll();
-            checkPendingWinnerPopups();
-            checkMyGiftQueueTurnPopup();
-          }
-        }, 600);
-      }
+      startFirebaseStream(false);
     })();
   </script>
 </body>
