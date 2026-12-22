@@ -288,6 +288,72 @@
     .guest-avatar-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; position: relative; }
     .guest-avatar-card.is-me { border-color: var(--brand); background: rgba(245, 158, 11, 0.08); }
     .guest-avatar-card.is-grace { opacity: 0.65; border-style: dashed; }
+    .guest-avatar-card.is-similar {
+      border: 2px solid var(--danger) !important;
+      background: rgba(244, 63, 94, 0.14) !important;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.25);
+    }
+    .guest-similar-tag {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.25);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+    }
+    .duplicate-warning-banner {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid var(--danger);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .duplicate-warning-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .duplicate-warning-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .duplicate-group-chip {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fecdd3;
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    body.light-mode .guest-avatar-card.is-similar {
+      background: #fff1f2 !important;
+      border-color: #e11d48 !important;
+    }
+    body.light-mode .guest-similar-tag {
+      color: #be123c !important;
+      background: #ffe4e6 !important;
+      border-color: #fda4af !important;
+    }
+    body.light-mode .duplicate-warning-banner {
+      background: #fff1f2 !important;
+      border-color: #f43f5e !important;
+      color: #881337 !important;
+    }
+    body.light-mode .duplicate-group-chip {
+      background: #ffffff !important;
+      color: #be123c !important;
+      border-color: #fda4af !important;
+    }
     .guest-del-btn {
       position: absolute;
       top: 4px;
@@ -896,6 +962,13 @@
             </div>
             <div class="filter-bar">
               <input type="search" id="guest-search-input" class="input input-sm" placeholder="🔍 ค้นหาชื่อหรือกลุ่ม...">
+            </div>
+            <div id="host-similar-names-banner" class="duplicate-warning-banner admin-only-control" style="display: none;">
+              <div class="duplicate-warning-header">
+                <span id="host-similar-names-text" style="font-weight: 700;">⚠️ พบชื่อที่คล้ายกัน</span>
+                <button type="button" class="btn btn-ghost-danger" id="btn-toggle-similar-filter" style="min-height: 28px; padding: 3px 10px; font-size: 11px;">กรองดูเฉพาะชื่อคล้าย</button>
+              </div>
+              <div id="host-similar-names-groups" class="duplicate-warning-groups"></div>
             </div>
             <div class="guest-list-grid" id="main-guests-display-grid"></div>
           </div>
@@ -2109,12 +2182,108 @@
       }
 
       /* === PART 5: NAVIGATION, GUESTS, LUCKY WHEEL & GIFT EXCHANGE === */
+      let showOnlySimilarGuests = false;
+
+      function normalizeGuestNameForMatch(raw) {
+        return String(raw || '')
+          .toLowerCase()
+          .replace(/[\s\-_.,()/\\•:|]+/g, '')
+          .trim();
+      }
+
+      function getGuestFirstToken(raw) {
+        return String(raw || '')
+          .trim()
+          .toLowerCase()
+          .split(/[\s\-_(/\\]+/)[0] || '';
+      }
+
+      function findSimilarGuestGroups(guests) {
+        const list = Array.isArray(guests) ? guests : [];
+        const n = list.length;
+        const parent = Array.from({ length: n }, (_, i) => i);
+        const find = (x) => {
+          while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+          return x;
+        };
+        const union = (a, b) => {
+          const ra = find(a), rb = find(b);
+          if (ra !== rb) parent[rb] = ra;
+        };
+
+        const norms = list.map(g => normalizeGuestNameForMatch(g.name));
+        const firsts = list.map(g => getGuestFirstToken(g.name));
+
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const ni = norms[i], nj = norms[j];
+            const fi = firsts[i], fj = firsts[j];
+            const isExact = ni && ni === nj;
+            const isSameFirst = fi.length >= 2 && fi === fj;
+            const minLen = Math.min(ni.length, nj.length);
+            const isSub = minLen >= 3 && (ni.includes(nj) || nj.includes(ni));
+            if (isExact || isSameFirst || isSub) union(i, j);
+          }
+        }
+
+        const buckets = new Map();
+        for (let i = 0; i < n; i++) {
+          const r = find(i);
+          if (!buckets.has(r)) buckets.set(r, []);
+          buckets.get(r).push(list[i]);
+        }
+
+        const groups = [];
+        const similarIdSet = new Set();
+        buckets.forEach(arr => {
+          if (arr.length >= 2) {
+            groups.push(arr);
+            arr.forEach(g => similarIdSet.add(g.id));
+          }
+        });
+        return { groups, similarIdSet };
+      }
+
+      document.getElementById('btn-toggle-similar-filter')?.addEventListener('click', () => {
+        showOnlySimilarGuests = !showOnlySimilarGuests;
+        renderGuestGridOnly();
+      });
+
       function renderGuestGridOnly() {
         const grid = document.getElementById('main-guests-display-grid');
         if (!grid) return;
         const prevScrollTop = grid.scrollTop;
         grid.innerHTML = '';
         const isAdmin = isAnyAdmin();
+
+        const banner = document.getElementById('host-similar-names-banner');
+        const bannerText = document.getElementById('host-similar-names-text');
+        const bannerGroups = document.getElementById('host-similar-names-groups');
+        const toggleBtn = document.getElementById('btn-toggle-similar-filter');
+
+        const { groups: similarGroups, similarIdSet } = isAdmin
+          ? findSimilarGuestGroups(state.guests)
+          : { groups: [], similarIdSet: new Set() };
+
+        if (isAdmin && banner && bannerText && bannerGroups) {
+          if (similarGroups.length > 0) {
+            banner.style.display = 'block';
+            bannerText.textContent = `⚠️ พบชื่อที่คล้ายกัน ${similarGroups.length} กลุ่ม (${similarIdSet.size} รายชื่อ) — ตรวจดูตัวที่ขึ้น 💤 พัก แล้วกดลบก่อนเริ่มเกม`;
+            bannerGroups.innerHTML = similarGroups.map(grp =>
+              `<span class="duplicate-group-chip">${grp.map(g => escapeHtml(g.name) + (!isGuestOnline(g) ? ' 💤' : '')).join(' / ')}</span>`
+            ).join('');
+            if (toggleBtn) {
+              toggleBtn.textContent = showOnlySimilarGuests ? 'แสดงรายชื่อทั้งหมด' : `กรองดูเฉพาะชื่อคล้าย (${similarIdSet.size})`;
+            }
+          } else {
+            showOnlySimilarGuests = false;
+            banner.style.display = 'none';
+            bannerGroups.innerHTML = '';
+          }
+        } else if (banner) {
+          showOnlySimilarGuests = false;
+          banner.style.display = 'none';
+        }
 
         if (state.guests.length === 0) {
           grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">💡 ยังไม่มีรายชื่อผู้เข้าร่วมออนไลน์ในขณะนี้</div>';
@@ -2124,17 +2293,23 @@
         const icons = ['😎', '😄', '🎉', '🌟', '🔥', '🎈', '🐱', '🐶'];
         let shownCount = 0;
         state.guests.forEach((g, idx) => {
+          if (isAdmin && showOnlySimilarGuests && !similarIdSet.has(g.id)) return;
           if (guestSearchQuery && !g.name.toLowerCase().includes(guestSearchQuery)) return;
           shownCount++;
           const card = document.createElement('div');
           const isOnline = isGuestOnline(g);
-          card.className = 'guest-avatar-card' + (state.deviceRole === g.id ? ' is-me' : '') + (!isOnline ? ' is-grace' : '');
+          const isSimilar = isAdmin && similarIdSet.has(g.id);
+          card.className = 'guest-avatar-card'
+            + (state.deviceRole === g.id ? ' is-me' : '')
+            + (!isOnline ? ' is-grace' : '')
+            + (isSimilar ? ' is-similar' : '');
           const del = isAdmin ? `<button type="button" class="btn btn-ghost-danger guest-del-btn" onclick="removeGuest('${escapeHtml(g.id)}')">ลบ</button>` : '';
           const statusTxt = !isOnline ? ' • 💤 พัก' : ' • 🟢';
           const isGiftOut = (g.joinGift === false) || (Array.isArray(state.giftExchangeExclusions) && state.giftExchangeExclusions.includes(g.id));
           const giftTag = isGiftOut ? ' • 🚫 งด' : ' • 🎁 แลก';
           const badgeTitle = `${g.isIdle ? 'พักหน้าจอ' : 'ออนไลน์'} • ${isGiftOut ? 'งดแลกของขวัญ' : 'ร่วมแลกของขวัญ'}`;
-          card.innerHTML = `${del}<div style="font-size:20px;margin-top:2px;">${icons[idx % icons.length]}</div><div class="guest-avatar-name">${escapeHtml(g.name)}</div><div class="guest-badge" title="${escapeHtml(badgeTitle)}">#${idx + 1}${state.deviceRole === g.id ? ' • คุณ' : statusTxt}${giftTag}</div>`;
+          const simTag = isSimilar ? `<div class="guest-similar-tag">⚠️ คล้ายชื่อซ้ำ</div>` : '';
+          card.innerHTML = `${del}<div style="font-size:20px;margin-top:2px;">${icons[idx % icons.length]}</div><div class="guest-avatar-name">${escapeHtml(g.name)}</div>${simTag}<div class="guest-badge" title="${escapeHtml(badgeTitle)}">#${idx + 1}${state.deviceRole === g.id ? ' • คุณ' : statusTxt}${giftTag}</div>`;
           grid.appendChild(card);
         });
 
