@@ -1382,14 +1382,48 @@
         return state.deviceRole === 'all' && state.adminLevel !== 'none';
       }
 
+      function isInstantGiftCompleted() {
+        const pairs = state.instantGift && Array.isArray(state.instantGift.pairs) ? state.instantGift.pairs : [];
+        if (!state.instantGift || !state.instantGift.hasStarted || pairs.length === 0) return false;
+        const opensMap = fbMirror.instantOpens && typeof fbMirror.instantOpens === 'object' ? fbMirror.instantOpens : {};
+        return pairs.every(p => Boolean(opensMap[p.giverId]));
+      }
+
+      function isMultiLanesCompleted() {
+        const lanes = Array.isArray(state.multiLanes) ? state.multiLanes : [];
+        if (!state.multiHasStarted || lanes.length === 0) return false;
+        return lanes.every(l => (l.currentIdx || 0) >= ((l.path || []).length));
+      }
+
+      function isAnyGiftExchangeActive() {
+        if (state.circularHasStarted && !isCircularLoopCompleted()) return true;
+        if (state.instantGift && state.instantGift.hasStarted && !isInstantGiftCompleted()) return true;
+        if (state.multiHasStarted && !isMultiLanesCompleted()) return true;
+        return false;
+      }
+
       function isGuestInActiveCircularLoop(guestId) {
         if (!guestId) return false;
-        return Boolean(
+        if (
           state.circularHasStarted &&
           !isCircularLoopCompleted() &&
           Array.isArray(state.circularLoopPath) &&
           state.circularLoopPath.some(p => p && p.id === guestId)
-        );
+        ) return true;
+        if (
+          state.instantGift &&
+          state.instantGift.hasStarted &&
+          !isInstantGiftCompleted() &&
+          Array.isArray(state.instantGift.pairs) &&
+          state.instantGift.pairs.some(p => p && p.giverId === guestId)
+        ) return true;
+        if (
+          state.multiHasStarted &&
+          !isMultiLanesCompleted() &&
+          Array.isArray(state.multiLanes) &&
+          state.multiLanes.some(l => Array.isArray(l.path) && l.path.some(p => p && p.id === guestId))
+        ) return true;
+        return false;
       }
 
       function purgeGuestDataById(guestId, pushRemote) {
@@ -1563,11 +1597,51 @@
 
       let activeQueueTurnKey = '';
       function checkMyGiftQueueTurnPopup() {
+        if (!state.deviceRole || state.deviceRole === 'all' || state.deviceRole === 'guest_unselected') {
+          queueTurnModal.classList.remove('open');
+          return;
+        }
+        // Check Multi-Lane mode first
+        if (state.multiHasStarted && !isMultiLanesCompleted()) {
+          const lanes = Array.isArray(state.multiLanes) ? state.multiLanes : [];
+          let foundLane = null;
+          let foundLaneIdx = -1;
+          for (let i = 0; i < lanes.length; i++) {
+            const lane = lanes[i];
+            if (lane && (lane.currentIdx || 0) < (lane.path || []).length) {
+              const giver = lane.path[lane.currentIdx];
+              if (giver && giver.id === state.deviceRole) {
+                foundLane = lane;
+                foundLaneIdx = i;
+                break;
+              }
+            }
+          }
+          if (!foundLane) {
+            queueTurnModal.classList.remove('open');
+            return;
+          }
+          const curGiver = foundLane.path[foundLane.currentIdx];
+          const turnKey = `ml_${state.multiLoopId || 'mloop'}_${foundLaneIdx}_${foundLane.currentIdx}_${curGiver.id}`;
+          const seenTurns = getSeenSet(SEEN_QUEUE_KEY);
+          if (!seenTurns.has(turnKey)) {
+            activeQueueTurnKey = turnKey;
+            document.getElementById('queue-turn-modal-title').textContent = `ถึงคิวคุณ ${curGiver.name} (${foundLane.label}) แล้ว!`;
+            const prevDraw = (foundLane.drawnList && foundLane.drawnList.length > 0) ? foundLane.drawnList[foundLane.drawnList.length - 1] : null;
+            document.getElementById('queue-turn-modal-desc').innerHTML = prevDraw
+              ? `เมื่อสักครู่ <strong>${escapeHtml(prevDraw.giver)}</strong> จับได้ของขวัญของคุณใน${escapeHtml(foundLane.label)} ตอนนี้ปุ่มกดสุ่มบนมือถือของคุณปลดล็อกแล้ว!`
+              : `คุณได้เป็นคนเปิด${escapeHtml(foundLane.label)}คนแรก! กดปุ่มด้านล่างเพื่อไปกดสุ่มรับของขวัญได้เลย!`;
+            queueTurnModal.classList.add('open');
+            triggerGrandConfetti();
+            triggerHapticVibration([220, 90, 220, 90, 360]);
+          }
+          return;
+        }
+        // Single Loop mode
         if (!state.circularHasStarted || isCircularLoopCompleted()) {
           queueTurnModal.classList.remove('open');
           return;
         }
-        if (!state.deviceRole || state.deviceRole === 'all' || state.deviceRole === 'guest_unselected') return;
         const currentGiver = state.circularLoopPath[state.circularCurrentIdx];
         if (!currentGiver || currentGiver.id !== state.deviceRole) {
           queueTurnModal.classList.remove('open');
@@ -1637,13 +1711,38 @@
         }
         lines.push('');
 
-        lines.push(`🎁 2. สรุปสายพานแลกของขวัญ (${state.circularDrawnList.length} คิว):`);
-        if (state.circularDrawnList.length === 0) {
-          lines.push('   - ยังไม่มีรายการแลกของขวัญ');
-        } else {
-          state.circularDrawnList.forEach((d, i) => {
-            lines.push(`   คิวที่ ${i + 1}: ${d.giver} ได้ของขวัญของ ➔ ${d.receiver}`);
+        if (state.instantGift && state.instantGift.hasStarted && Array.isArray(state.instantGift.pairs) && state.instantGift.pairs.length > 0) {
+          const pairs = state.instantGift.pairs;
+          const opensMap = fbMirror.instantOpens && typeof fbMirror.instantOpens === 'object' ? fbMirror.instantOpens : {};
+          const openedCount = pairs.filter(p => Boolean(opensMap[p.giverId])).length;
+          lines.push(`🎁 2. สรุปแลกของขวัญ (โหมดเปิดกล่องพร้อมกัน ${openedCount}/${pairs.length} คน):`);
+          pairs.forEach((p, i) => {
+            const st = opensMap[p.giverId] ? '✅' : '⏳';
+            lines.push(`   ${st} ${i + 1}. ${p.giverName} ได้ของขวัญของ ➔ ${p.receiverName}`);
           });
+        } else if (state.multiHasStarted && Array.isArray(state.multiLanes) && state.multiLanes.length > 0) {
+          const totalDone = state.multiLanes.reduce((s, l) => s + ((l.drawnList || []).length), 0);
+          lines.push(`🎁 2. สรุปแลกของขวัญ (โหมดแบ่ง ${state.multiLanes.length} สายพาน • ${totalDone} คิว):`);
+          state.multiLanes.forEach(l => {
+            const list = Array.isArray(l.drawnList) ? l.drawnList : [];
+            lines.push(`   [${l.label}] (${list.length}/${(l.path || []).length} คิว):`);
+            if (list.length === 0) {
+              lines.push('     - ยังไม่มีการกดสุ่ม');
+            } else {
+              list.forEach((d, i) => {
+                lines.push(`     ${i + 1}. ${d.giver} ได้ของขวัญของ ➔ ${d.receiver}`);
+              });
+            }
+          });
+        } else {
+          lines.push(`🎁 2. สรุปสายพานแลกของขวัญ (${state.circularDrawnList.length} คิว):`);
+          if (state.circularDrawnList.length === 0) {
+            lines.push('   - ยังไม่มีรายการแลกของขวัญ');
+          } else {
+            state.circularDrawnList.forEach((d, i) => {
+              lines.push(`   คิวที่ ${i + 1}: ${d.giver} ได้ของขวัญของ ➔ ${d.receiver}`);
+            });
+          }
         }
         return lines.join('\n');
       }
@@ -2831,11 +2930,12 @@
         const exList = Array.isArray(state.giftExchangeExclusions) ? state.giftExchangeExclusions : [];
         const pool = getActiveGiftExchangePool();
         if (eligEl) eligEl.textContent = String(pool.length);
-        if (exPanel) exPanel.style.display = (isAnyAdmin() && !state.circularHasStarted) ? '' : 'none';
+        const anyGiftActive = isAnyGiftExchangeActive();
+        if (exPanel) exPanel.style.display = (isAnyAdmin() && !anyGiftActive) ? '' : 'none';
 
         if (selfToggleBox) {
           const isParticipant = !isAnyAdmin() && state.deviceRole && state.deviceRole !== 'guest_unselected';
-          if (isParticipant && !state.circularHasStarted) {
+          if (isParticipant && !anyGiftActive) {
             const me = state.guests.find(g => g.id === state.deviceRole);
             if (me) {
               const amOut = (me.joinGift === false) || exList.includes(me.id);
@@ -2888,7 +2988,7 @@
       });
 
       window.toggleGiftExcludeGuest = function(guestId) {
-        if (state.circularHasStarted) return;
+        if (isAnyGiftExchangeActive()) return;
         const isOwner = state.deviceRole === guestId;
         if (!isAnyAdmin() && !isOwner) return;
 
@@ -2915,7 +3015,7 @@
       };
 
       document.getElementById('btn-gift-include-all')?.addEventListener('click', () => {
-        if (!isAnyAdmin() || state.circularHasStarted) return;
+        if (!isAnyAdmin() || isAnyGiftExchangeActive()) return;
         state.giftExchangeExclusions = [];
         state.guests.forEach(g => {
           if (g.joinGift === false) {
@@ -2930,7 +3030,7 @@
       });
 
       document.getElementById('btn-gift-exclude-all')?.addEventListener('click', () => {
-        if (!isAnyAdmin() || state.circularHasStarted) return;
+        if (!isAnyAdmin() || isAnyGiftExchangeActive()) return;
         state.giftExchangeExclusions = state.guests.map(g => g.id);
         state.guests.forEach(g => {
           if (g.joinGift !== false) {
@@ -3325,6 +3425,8 @@
         const giver = lane.path[lane.currentIdx];
         const receiver = lane.path[(lane.currentIdx + 1) % lane.path.length];
         const key = `${state.multiLoopId}_${laneIdx}_${lane.currentIdx}`;
+        addSeenIds(SEEN_QUEUE_KEY, [`ml_${state.multiLoopId || 'mloop'}_${laneIdx}_${lane.currentIdx}_${giver.id}`]);
+        queueTurnModal.classList.remove('open');
         const payload = { giverId: giver.id, receiverName: receiver.name, doneAt: Date.now() };
         fbWriteSubpath(`multiSteps/${encodeURIComponent(key)}`, payload, 'PUT');
         if (isAnyAdmin()) {
