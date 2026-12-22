@@ -2539,6 +2539,12 @@
         syncAdminCore('wheel_manual_exclude_toggled');
       };
 
+      function sortPrizesNatural(list) {
+        return list.sort((a, b) =>
+          String(a).localeCompare(String(b), 'th', { numeric: true, sensitivity: 'base' })
+        );
+      }
+
       function renderPrizes() {
         renderWheelExclusionChips();
         const desiredOptions = [''].concat(state.prizes);
@@ -2566,7 +2572,7 @@
           tags.appendChild(chip);
         });
 
-        if (!state.prizes.includes(state.selectedPrize)) {
+        if (state.selectedPrize !== '' && !state.prizes.includes(state.selectedPrize)) {
           state.selectedPrize = state.prizes[0] || '';
         }
         drawPrizeSelect.value = state.selectedPrize;
@@ -2598,6 +2604,7 @@
         const items = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
         if (!items.length) return;
         items.forEach(item => state.prizes.push(item));
+        sortPrizesNatural(state.prizes);
         state.hadConfiguredPrizes = true;
         if (!state.selectedPrize || !state.prizes.includes(state.selectedPrize)) {
           state.selectedPrize = items[0];
@@ -3649,6 +3656,7 @@
         if (c && typeof c === 'object') {
           if (typeof c.adminPassword === 'string' && c.adminPassword) state.adminPassword = c.adminPassword;
           state.prizes = Array.isArray(c.prizes) ? c.prizes : [];
+          sortPrizesNatural(state.prizes);
           state.hadConfiguredPrizes = Boolean(c.hadConfiguredPrizes);
           state.selectedPrize = typeof c.selectedPrize === 'string' ? c.selectedPrize : '';
           state.luckyDrawExclusions = Array.isArray(c.luckyDrawExclusions) ? c.luckyDrawExclusions : [];
