@@ -1196,6 +1196,26 @@
       const ADMIN_PW_STORAGE_KEY = 'happynewyear_admin_pw_v4';
       const SYNC_STORAGE_KEY = 'happynewyear_party_live_state_v6';
       const FB_CONFIG_KEY = 'happynewyear_firebase_cfg_v4';
+      const PRESENCE_HEARTBEAT_MS = 60000;
+      const PRESENCE_TIMEOUT_MS = 90000;
+
+      let syncChannel = null;
+      let firebaseConfig = { dbUrl: 'https://spdnewyear-default-rtdb.asia-southeast1.firebasedatabase.app', roomId: 'spdnewyear' };
+      let fbEventSource = null;
+      let fbPollTimer = null;
+      let fbReconnectTimer = null;
+      let fbInitialLoaded = false;
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('db')) {
+          firebaseConfig.dbUrl = params.get('db').replace(/\/+$/, '');
+          firebaseConfig.roomId = (params.get('room') || 'spdnewyear').replace(/[^a-zA-Z0-9_-]/g, '');
+        } else {
+          const savedFb = localStorage.getItem(FB_CONFIG_KEY);
+          if (savedFb) firebaseConfig = JSON.parse(savedFb);
+        }
+      } catch (e) {}
 
       async function copyTextSafe(text) {
         try {
@@ -2270,9 +2290,6 @@
         document.getElementById('gatekeeper-already-registered-box').style.display = myGuest ? 'block' : 'none';
         if (myGuest) document.getElementById('already-reg-name').textContent = myGuest.name;
       }
-
-      const PRESENCE_HEARTBEAT_MS = 60000;
-      const PRESENCE_TIMEOUT_MS = 90000;
 
       function isGuestOnline(g) {
         if (!g || g.isIdle) return false;
@@ -3534,24 +3551,6 @@
       }
 
       /* === PART 6: ATOMIC FIREBASE SYNC + BROADCASTCHANNEL === */
-      let syncChannel = null;
-      let firebaseConfig = { dbUrl: 'https://spdnewyear-default-rtdb.asia-southeast1.firebasedatabase.app', roomId: 'spdnewyear' };
-      let fbEventSource = null;
-      let fbPollTimer = null;
-      let fbReconnectTimer = null;
-      let fbInitialLoaded = false;
-
-      try {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('db')) {
-          firebaseConfig.dbUrl = params.get('db').replace(/\/+$/, '');
-          firebaseConfig.roomId = (params.get('room') || 'spdnewyear').replace(/[^a-zA-Z0-9_-]/g, '');
-        } else {
-          const savedFb = localStorage.getItem(FB_CONFIG_KEY);
-          if (savedFb) firebaseConfig = JSON.parse(savedFb);
-        }
-      } catch (e) {}
-
       function getFirebaseRootUrl() {
         return firebaseConfig.dbUrl
           ? `${firebaseConfig.dbUrl.replace(/\/+$/, '')}/party_rooms/${firebaseConfig.roomId || 'spdnewyear'}`
