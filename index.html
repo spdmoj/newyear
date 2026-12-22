@@ -2291,8 +2291,16 @@
         }
 
         const icons = ['😎', '😄', '🎉', '🌟', '🔥', '🎈', '🐱', '🐶'];
+        let orderedEntries = state.guests.map((g, idx) => ({ g, origIdx: idx }));
+        if (!isAdmin && state.deviceRole && state.deviceRole !== 'guest_unselected') {
+          orderedEntries.sort((a, b) => {
+            const aMe = a.g.id === state.deviceRole ? 0 : 1;
+            const bMe = b.g.id === state.deviceRole ? 0 : 1;
+            return aMe !== bMe ? aMe - bMe : a.origIdx - b.origIdx;
+          });
+        }
         let shownCount = 0;
-        state.guests.forEach((g, idx) => {
+        orderedEntries.forEach(({ g, origIdx: idx }) => {
           if (isAdmin && showOnlySimilarGuests && !similarIdSet.has(g.id)) return;
           if (guestSearchQuery && !g.name.toLowerCase().includes(guestSearchQuery)) return;
           shownCount++;
