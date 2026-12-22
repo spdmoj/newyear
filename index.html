@@ -2842,7 +2842,7 @@
             if (candidates.length > 0) winnerIdx = candidates[Math.floor(Math.random() * candidates.length)];
           }
         }
-        const targetNorm = winnerIdx * slice + (0.2 + Math.random() * 0.6) * slice;
+        const targetNorm = winnerIdx * slice + 0.5 * slice;
         const baseAngle = 1.5 * Math.PI - targetNorm;
         const fullTurns = Math.ceil((wheelAngle + Math.PI * 10 - baseAngle) / (Math.PI * 2));
         const finalAngle = baseAngle + fullTurns * (Math.PI * 2);
