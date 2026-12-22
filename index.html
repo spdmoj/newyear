@@ -1343,8 +1343,9 @@
           state.deviceRole = mySessionGuestId;
           document.getElementById('gatekeeper-screen').style.display = 'none';
           document.getElementById('party-lobby-screen').style.display = 'block';
-          if (me.isIdle) {
+          if (me.isIdle || !me.lastSeen || (Date.now() - me.lastSeen) > (PRESENCE_HEARTBEAT_MS / 2)) {
             me.isIdle = false;
+            me.lastSeen = Date.now();
             fbWriteSubpath(`guests/${encodeURIComponent(me.id)}`, me, 'PUT');
           }
           renderAll();
@@ -1841,7 +1842,7 @@
           const newId = 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
           const giftOptInEl = document.getElementById('gatekeeper-gift-optin');
           const wantsGift = giftOptInEl ? giftOptInEl.checked : true;
-          const guestObj = { id: newId, name, order: Date.now(), isIdle: false, joinGift: wantsGift };
+          const guestObj = { id: newId, name, order: Date.now(), isIdle: false, lastSeen: Date.now(), joinGift: wantsGift };
           state.guests.push(guestObj);
           setMySessionGuest(newId);
           hasAutoEnteredFromSession = true;
@@ -1948,8 +1949,9 @@
       function markScreenSleep() {
         closeFirebaseConnections();
         const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
-        if (me && !me.isIdle) {
+        if (me) {
           me.isIdle = true;
+          me.lastSeen = Date.now();
           fbWriteSubpath(`guests/${encodeURIComponent(me.id)}`, me, 'PUT', true);
           broadcastLocalOnly('guest_idle');
         }
@@ -1983,8 +1985,11 @@
         }
         const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
         if (me) {
-          if (me.isIdle) {
+          const now = Date.now();
+          const needsPing = me.isIdle || !me.lastSeen || (now - me.lastSeen) > (PRESENCE_HEARTBEAT_MS / 2);
+          if (needsPing) {
             me.isIdle = false;
+            me.lastSeen = now;
             fbWriteSubpath(`guests/${encodeURIComponent(me.id)}`, me, 'PUT');
             broadcastLocalOnly('guest_active');
           }
@@ -2003,6 +2008,24 @@
         if (document.visibilityState === 'hidden') markScreenSleep();
         else handleScreenWake();
       });
+
+      // Heartbeat: อัปเดต lastSeen ทุก 60 วินาที เฉพาะตอนเปิดหน้าจออยู่
+      setInterval(() => {
+        if (document.visibilityState !== 'visible') return;
+        const me = mySessionGuestId && state.guests.find(g => g.id === mySessionGuestId);
+        if (me) {
+          me.isIdle = false;
+          me.lastSeen = Date.now();
+          fbWriteSubpath(`guests/${encodeURIComponent(me.id)}`, me, 'PUT', true);
+        }
+      }, PRESENCE_HEARTBEAT_MS);
+
+      // Refresh สถานะจุดเขียว / 💤 พัก บนหน้าจอทุก 15 วินาที เผื่อมีคนหลุดเกิน 90 วิ
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && typeof renderGuestGridOnly === 'function') {
+          renderGuestGridOnly();
+        }
+      }, 15000);
 
       function updateRoleVisibility() {
         if (state.deviceRole !== 'all' && state.deviceRole !== 'guest_unselected' && !state.guests.some(g => g.id === state.deviceRole)) {
@@ -2076,6 +2099,15 @@
         if (myGuest) document.getElementById('already-reg-name').textContent = myGuest.name;
       }
 
+      const PRESENCE_HEARTBEAT_MS = 60000;
+      const PRESENCE_TIMEOUT_MS = 90000;
+
+      function isGuestOnline(g) {
+        if (!g || g.isIdle) return false;
+        if (!g.lastSeen) return true; // fallback สำหรับข้อมูลเก่าที่ยังไม่มี lastSeen
+        return (Date.now() - g.lastSeen) < PRESENCE_TIMEOUT_MS;
+      }
+
       /* === PART 5: NAVIGATION, GUESTS, LUCKY WHEEL & GIFT EXCHANGE === */
       function renderGuestGridOnly() {
         const grid = document.getElementById('main-guests-display-grid');
@@ -2095,9 +2127,10 @@
           if (guestSearchQuery && !g.name.toLowerCase().includes(guestSearchQuery)) return;
           shownCount++;
           const card = document.createElement('div');
-          card.className = 'guest-avatar-card' + (state.deviceRole === g.id ? ' is-me' : '') + (g.isIdle ? ' is-grace' : '');
+          const isOnline = isGuestOnline(g);
+          card.className = 'guest-avatar-card' + (state.deviceRole === g.id ? ' is-me' : '') + (!isOnline ? ' is-grace' : '');
           const del = isAdmin ? `<button type="button" class="btn btn-ghost-danger guest-del-btn" onclick="removeGuest('${escapeHtml(g.id)}')">ลบ</button>` : '';
-          const statusTxt = g.isIdle ? ' • 💤 พัก' : ' • 🟢';
+          const statusTxt = !isOnline ? ' • 💤 พัก' : ' • 🟢';
           const isGiftOut = (g.joinGift === false) || (Array.isArray(state.giftExchangeExclusions) && state.giftExchangeExclusions.includes(g.id));
           const giftTag = isGiftOut ? ' • 🚫 งด' : ' • 🎁 แลก';
           const badgeTitle = `${g.isIdle ? 'พักหน้าจอ' : 'ออนไลน์'} • ${isGiftOut ? 'งดแลกของขวัญ' : 'ร่วมแลกของขวัญ'}`;
