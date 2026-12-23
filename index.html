@@ -201,6 +201,52 @@
     .module-split-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
     @media (min-width: 1024px) { .module-split-layout { grid-template-columns: 1.42fr 0.68fr; gap: 20px; } }
 
+    /* Lucky Draw Option 2: Mobile (wheel top), Tablet Landscape & Notebook (left controls+history, right sticky wheel) */
+    .module-split-layout.is-luckydraw-mode > .module-primary-col,
+    .module-split-layout.is-luckydraw-mode #view-section-luckydraw { display: contents !important; }
+    .lucky-stage-panel { order: 1; }
+    .lucky-controls-panel { order: 2; }
+    .module-split-layout.is-luckydraw-mode #winners-panel-card { order: 3; }
+
+    @media (min-width: 860px) {
+      .module-split-layout.is-luckydraw-mode {
+        grid-template-columns: minmax(320px, 0.85fr) minmax(380px, 1.15fr);
+        grid-template-rows: auto 1fr;
+        grid-template-areas:
+          "controls stage"
+          "winners stage";
+        gap: 18px;
+        align-items: start;
+      }
+      .module-split-layout.is-luckydraw-mode .lucky-controls-panel { grid-area: controls; order: initial; }
+      .module-split-layout.is-luckydraw-mode .lucky-stage-panel { grid-area: stage; order: initial; position: sticky; top: 16px; }
+      .module-split-layout.is-luckydraw-mode #winners-panel-card { grid-area: winners; order: initial; }
+    }
+    @media (min-width: 1200px) {
+      .module-split-layout.is-luckydraw-mode {
+        grid-template-columns: minmax(380px, 0.82fr) minmax(460px, 1.18fr);
+        gap: 20px;
+      }
+    }
+
+    .prize-tags-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .prize-tags-toggle-btn {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .prize-tags-toggle-btn:hover { background: rgba(148, 163, 184, 0.24); border-color: var(--brand); }
+
     .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
     @media (min-width: 640px) { .panel-card { padding: 20px; } }
     .panel-title-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
@@ -367,9 +413,10 @@
     .guest-avatar-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
     .guest-badge { font-size: 10px; color: var(--brand); background: rgba(245, 158, 11, 0.12); padding: 2px 5px; border-radius: 99px; display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
 
-    .wheel-container-wrap { display: flex; flex-direction: column; align-items: center; position: relative; margin: 12px auto; width: 100%; max-width: min(320px, calc(100vw - 48px)); }
-    @media (min-width: 640px) { .wheel-container-wrap { max-width: 420px; } }
-    @media (min-width: 1024px) { .wheel-container-wrap { max-width: 480px; } }
+    .wheel-container-wrap { display: flex; flex-direction: column; align-items: center; position: relative; margin: 12px auto; width: 100%; max-width: min(310px, calc(100vw - 56px)); }
+    @media (min-width: 640px) { .wheel-container-wrap { max-width: 390px; } }
+    @media (min-width: 860px) { .wheel-container-wrap { max-width: min(400px, 100%); } }
+    @media (min-width: 1200px) { .wheel-container-wrap { max-width: min(450px, 100%); } }
     .wheel-arrow { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 24px solid var(--danger); z-index: 20; }
     #lucky-wheel-canvas { background: #0d1323; border: 6px solid var(--border); border-radius: 50%; box-shadow: 0 0 26px rgba(37, 99, 235, 0.35); width: 100%; max-width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; }
     .slot-stage-inner { background: #090e1a; border: 2px solid var(--border); border-radius: var(--radius); padding: 14px 12px; text-align: center; margin-top: 10px; }
@@ -377,12 +424,12 @@
     .slot-stage-inner.winner { border-color: var(--success); }
     .slot-prize-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); margin-bottom: 4px; }
     .stage-slot-title { font-size: clamp(18px, 4.5vw, 28px); font-weight: 800; color: #fff; margin: 4px 0; }
-    .prize-tags-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .prize-tags-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 150px; overflow-y: auto; padding-right: 4px; align-content: flex-start; }
     .prize-tag-chip { background: #0f172a; border: 1px solid var(--border); border-radius: 99px; padding: 4px 10px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px; }
     .prize-tag-chip button { background: rgba(244, 63, 94, 0.18); border: none; color: #fda4af; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 11px; padding: 0; }
 
     .wheel-exclude-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
-    .wheel-exclude-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; max-height: 190px; overflow-y: auto; padding-right: 2px; }
+    .wheel-exclude-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; max-height: 160px; overflow-y: auto; padding-right: 4px; }
     .wheel-exclude-chip {
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(16, 185, 129, 0.4);
@@ -952,8 +999,8 @@
         </div>
       </div>
 
-      <div class="module-split-layout">
-        <div>
+      <div class="module-split-layout" id="main-module-split-layout">
+        <div class="module-primary-col">
           <!-- View 1: Attendee List -->
           <div class="panel-card view-section" id="view-section-main">
             <div class="panel-title-bar">
@@ -974,13 +1021,14 @@
           </div>
 
           <!-- View 2: Lucky Draw Wheel -->
-          <div class="panel-card view-section" style="display: none;" id="view-section-luckydraw">
-            <div class="panel-title-bar">
-              <h2 class="panel-title">🎡 วงล้อหมุนสุ่มจับรางวัล</h2>
-              <span class="meta-caption" id="wheel-pool-counter-badge">ในวงล้อ: 0 คน</span>
-            </div>
+          <div class="view-section" style="display: none;" id="view-section-luckydraw">
+            <div class="panel-card lucky-controls-panel">
+              <div class="panel-title-bar">
+                <h2 class="panel-title">⚙️ ตั้งค่าวงล้อ &amp; ของรางวัล</h2>
+                <span class="meta-caption" id="wheel-pool-counter-badge">ในวงล้อ: 0 คน</span>
+              </div>
 
-            <div class="admin-only-control inset-panel-dark" style="padding: 12px; border-radius: 12px; margin-bottom: 14px;">
+              <div class="admin-only-control inset-panel-dark" style="padding: 12px; border-radius: 12px;">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
                 <strong style="font-size: 12px; color: var(--brand);">👑 ตั้งค่ารายการของรางวัล (Host):</strong>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
@@ -996,6 +1044,10 @@
               <select id="draw-prize-select" class="select">
                 <option value="">-- ไม่ระบุชื่อของรางวัล (สุ่มรายชื่อทั่วไป) --</option>
               </select>
+              <div class="prize-tags-header-bar">
+                <span class="meta-caption" id="prize-tags-count-label">รายการรางวัลทั้งหมด (0)</span>
+                <button type="button" class="prize-tags-toggle-btn" id="btn-toggle-prize-tags" aria-expanded="true">▾ ซ่อนป้ายรางวัล</button>
+              </div>
               <div class="prize-tags-list" id="prize-tags-container"></div>
               <div id="prizes-exhausted-banner" style="display: none; margin-top: 10px; background: rgba(245, 158, 11, 0.14); border: 1px solid var(--brand); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #fde68a; font-weight: 600;">
                 🎉 ของรางวัลที่ตั้งไว้ถูกแจกครบทุกชิ้นแล้ว! (สามารถพิมพ์เพิ่มรางวัลใหม่ด้านบน หรือหมุนสุ่มรายชื่อทั่วไปต่อได้)
@@ -1010,7 +1062,10 @@
               </div>
             </div>
 
-            <div class="wheel-container-wrap">
+            </div>
+
+            <div class="panel-card lucky-stage-panel">
+              <div class="wheel-container-wrap">
               <div class="wheel-arrow"></div>
               <canvas id="lucky-wheel-canvas" width="480" height="480"></canvas>
             </div>
@@ -1027,6 +1082,7 @@
                 <input type="checkbox" id="chk-remove-after-win" checked>
                 ตัดชื่อผู้ชนะออกจากวงล้อรอบถัดไป
               </label>
+              </div>
             </div>
           </div>
 
@@ -1170,7 +1226,7 @@
         </div>
 
         <!-- Right Column: Winners History -->
-        <div class="panel-card">
+        <div class="panel-card" id="winners-panel-card">
           <div class="section-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
             <h3 style="margin: 0; font-size: 15px; font-weight: 700;">🏆 ประวัติผู้โชคดี (<span id="stats-winners-count">0</span>)</h3>
             <div style="display: flex; gap: 6px;">
@@ -2457,6 +2513,8 @@
         const key = mod === 'checkin' ? 'main' : mod;
         document.querySelectorAll('.view-section').forEach(s => { s.style.display = 'none'; });
         document.getElementById('view-section-' + key).style.display = 'block';
+        const splitLayout = document.getElementById('main-module-split-layout');
+        if (splitLayout) splitLayout.classList.toggle('is-luckydraw-mode', key === 'luckydraw');
         renderActiveModule(mod);
         if (key === 'luckydraw') setTimeout(drawLuckyWheel, 30);
       };
@@ -2545,6 +2603,29 @@
         );
       }
 
+      const PRIZE_TAGS_COLLAPSED_KEY = 'party_prize_tags_collapsed_v1';
+      let isPrizeTagsCollapsed = false;
+      try { isPrizeTagsCollapsed = localStorage.getItem(PRIZE_TAGS_COLLAPSED_KEY) === '1'; } catch (e) {}
+
+      function syncPrizeTagsCollapseUI() {
+        const tags = document.getElementById('prize-tags-container');
+        const btn = document.getElementById('btn-toggle-prize-tags');
+        const countLabel = document.getElementById('prize-tags-count-label');
+        if (countLabel) countLabel.textContent = `รายการรางวัลทั้งหมด (${state.prizes.length})`;
+        if (!tags || !btn) return;
+        const hasPrizes = state.prizes.length > 0;
+        btn.style.display = hasPrizes ? 'inline-flex' : 'none';
+        tags.style.display = (!hasPrizes || isPrizeTagsCollapsed) ? 'none' : 'flex';
+        btn.textContent = isPrizeTagsCollapsed ? '▸ แสดงป้ายรางวัล' : '▾ ซ่อนป้ายรางวัล';
+        btn.setAttribute('aria-expanded', String(!isPrizeTagsCollapsed));
+      }
+
+      document.getElementById('btn-toggle-prize-tags')?.addEventListener('click', () => {
+        isPrizeTagsCollapsed = !isPrizeTagsCollapsed;
+        try { localStorage.setItem(PRIZE_TAGS_COLLAPSED_KEY, isPrizeTagsCollapsed ? '1' : '0'); } catch (e) {}
+        syncPrizeTagsCollapseUI();
+      });
+
       function renderPrizes() {
         renderWheelExclusionChips();
         const desiredOptions = [''].concat(state.prizes);
@@ -2571,6 +2652,7 @@
           chip.innerHTML = `<span>🎁 ${escapeHtml(p)}</span><button type="button" onclick="removePrizeByIndex(${idx})">✕</button>`;
           tags.appendChild(chip);
         });
+        syncPrizeTagsCollapseUI();
 
         if (state.selectedPrize !== '' && !state.prizes.includes(state.selectedPrize)) {
           state.selectedPrize = state.prizes[0] || '';
